@@ -203,15 +203,17 @@ th {
   color: var(--c-brand);
 }
 .brand__mark {
-  width: 28px;
+  min-width: 36px;
   height: 28px;
+  padding: 0 6px;
   border-radius: 8px;
   background: linear-gradient(135deg, var(--c-brand), #7aa7ff);
   display: grid;
   place-items: center;
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.68rem;
   font-weight: 800;
+  letter-spacing: 0.02em;
 }
 .nav {
   display: flex;
@@ -266,12 +268,24 @@ html.lang-pending body {
 
 /* ============ 首页 ============ */
 .hero {
-  background: linear-gradient(180deg, var(--c-brand-soft), #fff);
+  background:
+    radial-gradient(1200px 420px at 12% -10%, rgba(47, 109, 246, 0.18), transparent 60%),
+    linear-gradient(180deg, var(--c-brand-soft), #fff);
   padding: 56px 0 40px;
   border-bottom: 1px solid var(--c-border);
 }
+.hero__brand {
+  margin: 0 0 10px;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--c-brand-dark);
+}
 .hero h1 {
-  max-width: 20ch;
+  max-width: 24ch;
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  font-weight: 700;
+  color: var(--c-text);
 }
 .hero__sub {
   font-size: 1.1rem;

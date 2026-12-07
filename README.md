@@ -1,7 +1,8 @@
-# money-site · AI 全自动运维的 SEO 内容站
+# money-site · ASO 增长向的全自动 SEO 内容站
 
-一套「AI 写稿 → GitHub 版本管理 → Cloudflare Pages 自动部署 → 广告变现」的无人值守内容站。
-配置好密钥之后，每天会自动选题、写稿、校验、发布，不需要人工干预。
+一套「专家支柱文 + AI 日更 → GitHub 版本管理 → Cloudflare Pages 自动部署 → 广告/工具变现」的内容站。
+当前赛道聚焦 **App Store 优化（ASO）**，核心命题：自定义产品页（CPP）已支持自然搜索关键词——不懂这套玩法，基本上做不好当下的 ASO。
+配置好密钥之后，每天会自动选题、写稿、校验、发布；工具库与联盟链接集中在 `site.config.mjs`。
 
 ## 架构
 
@@ -49,9 +50,11 @@ npm run seo:audit    # 构建后 SEO 自检
 
 | 字段 | 作用 |
 | --- | --- |
-| `niche.name` / `brief` | 领域定位，直接决定 AI 写什么 |
-| `niche.topics` | 栏目（会生成栏目聚合页，利于收录） |
+| `niche.name` / `brief` | 领域定位，直接决定 AI 写什么（当前为 ASO / CPP） |
+| `niche.topics` | 主产栏目（会生成栏目聚合页，利于收录） |
+| `niche.archiveTopics` | 历史栏目，旧文仍可访问，但不参与新选题 |
 | `niche.keywordSeeds` | 长尾关键词种子，AI 会围绕它不断扩展 |
+| `tools` / `affiliateUrl` | ASO 工具库与联盟链接；`/tools/` 页自动读取 |
 | `niche.audience` / `tone` | 目标读者与文风 |
 | `content.postsPerRun` | 每次生成篇数（建议 1-3，稳定养站） |
 | `content.minWords` | 正文字数门槛，不达标会重写 |
@@ -69,8 +72,10 @@ export LLM_MODEL=deepseek-chat                 # 可选
 npm run gen          # 生成 1 篇
 npm run gen:seed     # 冷启动：一次生成 3 篇
 npm run gen:dry      # 只看选题，不落盘
-node scripts/generate-content.mjs --count=5 --topic=ai-tools
+node scripts/generate-content.mjs --count=5 --topic=cpp
 ```
+
+**工具变现**：在 `site.tools[].affiliateUrl` 填入联盟地址后，`/tools/` 与文内推荐链接会自动走推广链；未填写时回退官网 URL。
 
 **线上（GitHub Actions）**：仓库 `Settings → Secrets and variables → Actions` 添加
 `LLM_API_KEY`（必填）、`LLM_BASE_URL`、`LLM_MODEL`、`ALERT_WEBHOOK`（可选，失败告警）。
