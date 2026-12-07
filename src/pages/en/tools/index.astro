@@ -28,12 +28,12 @@ const tools = site.tools;
             <article class="card tool-card">
               <div class="card__meta" style="margin-bottom:8px">
                 <span class="tag tag--brand">{tool.category === 'official' ? t.official : t.platform}</span>
-                <span class="tag">{tool.pricing}</span>
+                <span class="tag">{tool.pricingEn || tool.pricing}</span>
               </div>
               <h2 class="card__title" style="font-size:1.2rem">{tool.name}</h2>
-              <p class="card__desc">{tool.bestFor}</p>
+              <p class="card__desc">{tool.bestForEn || tool.bestFor}</p>
               <ul style="margin:10px 0 14px;padding-left:1.1em;color:var(--c-text-soft);font-size:0.95rem">
-                {tool.highlights.map((h) => (
+                {(tool.highlightsEn || tool.highlights).map((h) => (
                   <li>{h}</li>
                 ))}
               </ul>
