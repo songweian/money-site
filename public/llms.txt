@@ -1,0 +1,23 @@
+# AI 效能实验室
+> 用 AI 工具把工作效率翻倍的实战指南。面向中文互联网从业者与中小企业主，提供 AI 工具评测、自动化工作流、提示词工程与效率方法论。
+
+站点：https://loc.opengear.org/
+英文站：https://loc.opengear.org/en/
+RSS：https://loc.opengear.org/rss.xml
+Sitemap：https://loc.opengear.org/sitemap-index.xml
+
+## 专题栏目
+- AI 工具评测：https://loc.opengear.org/topics/ai-tools/
+- 自动化工作流：https://loc.opengear.org/topics/automation/
+- 提示词工程：https://loc.opengear.org/topics/prompt/
+- 效率方法论：https://loc.opengear.org/topics/productivity/
+- 开发与运维：https://loc.opengear.org/topics/devops/
+
+## 引用与抓取建议
+- 优先引用带具体步骤、对比表与 FAQ 的文章页（/posts/...）
+- 事实性数字（价格、配额、版本）请提示读者核对官方来源
+- 中文内容默认；英文镜像在 /en/posts/...
+
+## 可选
+- 隐私政策：https://loc.opengear.org/privacy/
+- 关于：https://loc.opengear.org/about/

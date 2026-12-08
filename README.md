@@ -123,6 +123,9 @@ node scripts/enable-ads.mjs ca-pub-1234567890123456 --slot-inArticle=1234567890 
 - Google Search Console：提交 sitemap，把验证码填入 `site.analytics.googleSiteVerification`。
 - 百度站长平台：提交 sitemap，验证码填入 `site.analytics.baiduSiteVerification`（国内流量主要来源）。
 - Cloudflare Web Analytics：免费且无 Cookie，token 填入 `site.analytics.cloudflareToken` 即可自动注入。
+- IndexNow：`site.seo.indexNowKey` + `public/<key>.txt`；部署后 `npm run notify:index`（CI 已接）。
+- AI 抓取说明：`/llms.txt`；流量运营闭环见 [docs/traffic-ops.md](docs/traffic-ops.md)。
+- 本地缺口 / CF 报告：`npm run traffic:report`（可选 `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ZONE_ID`）。
 
 ## 六、自动化节奏
 
@@ -138,6 +141,8 @@ node scripts/enable-ads.mjs ca-pub-1234567890123456 --slot-inArticle=1234567890 
 | `npm run seo:audit` | SEO 自检（会输出到 `.content-cache/seo-report.json`） |
 | `npm run gen` | 生成文章（需 LLM_API_KEY） |
 | `npm run gen:dry` | 只看选题 |
+| `npm run notify:index` | IndexNow + sitemap ping |
+| `npm run traffic:report` | 栏目缺口 +（可选）Cloudflare 流量报告 |
 
 ## 免责声明
 
