@@ -9,7 +9,7 @@
  *   npm run gen            # 生成 site.content.postsPerRun 篇
  *   npm run gen:seed       # 冷启动：一次生成 3 倍数量
  *   npm run gen:dry        # 只输出选题与统计，不落盘
- *   node scripts/generate-content.mjs --count=5 --topic=ai-tools
+ *   node scripts/generate-content.mjs --count=5 --topic=cpp
  */
 
 import fs from 'node:fs';
@@ -31,10 +31,11 @@ const ROOT = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'src/content/posts');
 const EN_DIR = path.join(ROOT, 'src/content/en');
 const CACHE_DIR = path.join(ROOT, '.content-cache');
-const ZH_TITLE_MAX = 70 - ' | AI 效能实验室'.length;
-const EN_TITLE_MAX = 70 - ' | AI Efficiency Lab'.length;
 
-const { site } = await import(path.join(ROOT, 'site.config.mjs'));
+const { site, toolsBrief } = await import(path.join(ROOT, 'site.config.mjs'));
+const ZH_TITLE_MAX = 70 - ` | ${site.title}`.length;
+const EN_TITLE_MAX = 70 - ` | ${site.titleEn}`.length;
+const TOOLS_BRIEF = toolsBrief();
 
 // ---------- 参数 ----------
 const argv = process.argv.slice(2);
@@ -77,13 +78,14 @@ const existingSlugs = new Set([
 let recentNotes = '';
 
 // ---------- Prompt ----------
-const SYSTEM = `你是一位资深的中文 SEO 内容编辑和技术写作者，服务于一个内容站点。
+const SYSTEM = `你是一位资深的中文 ASO（App Store Optimization）专家与内容编辑，服务于「ASO 增长实验室」。
 你的写作原则：
-1. 只写真正有用的内容：给出可执行的步骤、具体的工具名、真实的操作路径，拒绝空话套话。
-2. 结构清晰：多级小标题、列表、对比表格，必要时给出配置示例或代码。
-3. 事实谨慎：不确定的价格、配额、版本信息必须标注"截至写作时"或"请以官网为准"，绝不编造精确数字。
-4. 不写任何关于"我是 AI""本文由人工智能生成"的字样。
-5. 严格按要求的 JSON 结构输出，不要输出 JSON 之外的内容。`;
+1. 只写真正有用的内容：给出可在 App Store Connect / Apple Ads / 主流 ASO 工具里点出来的步骤，拒绝空话套话。
+2. 结构清晰：多级小标题、列表、对比表格；涉及 CPP、Keywords、审核时先讲清官方规则边界。
+3. 事实谨慎：不确定的价格、热度分数、配额、上线日期必须标注"截至写作时"或"请以官网为准"，绝不编造精确数字。
+4. 核心共识：自定义产品页（CPP）支持绑定自然搜索关键词后，已成为当下 ASO 必会能力——不懂基本做不好自然搜索转化。
+5. 不写任何关于"我是 AI""本文由人工智能生成"的字样。
+6. 严格按要求的 JSON 结构输出，不要输出 JSON 之外的内容。`;
 
 function topicBrief() {
   return site.niche.topics
@@ -96,11 +98,14 @@ function ideaPrompt() {
 目标读者：${site.niche.audience}
 站点语气：${site.niche.tone}
 
-可用栏目（topic 必须使用下列 slug 之一）：
+可用栏目（topic 必须使用下列 slug 之一，禁止使用归档旧栏目）：
 ${topicBrief()}
 
 长尾关键词种子（仅供参考，需要扩展出更具体、更有长尾价值的角度）：
 ${site.niche.keywordSeeds.join('、')}
+
+可引用的工具与官网（文章里点名真实工具，不要虚构产品；链接以官网为准）：
+${TOOLS_BRIEF}
 
 已经写过的文章标题（严禁重复或高度相似）：
 ${existingTitles.length ? existingTitles.map((t) => `- ${t}`).join('\n') : '-（暂无，本站处于冷启动阶段）'}
@@ -109,13 +114,13 @@ ${existingTitles.length ? existingTitles.map((t) => `- ${t}`).join('\n') : '-（
 ${existingKeywords.length ? existingKeywords.join('、') : '（无）'}
 
 请产出 ${Math.max(count * 3, 6)} 个新的文章选题，要求：
-- 每个选题必须落在「最近两周正在发生的 AI 变化」上：新模型、新价格、新接口、新政策或新的工作流做法
-- 角度仍是读者这周能执行的一件事（对比、试用步骤、选型、避坑），不要写成只有口号的新闻稿
-- 优先使用下面提供的近期公开讨论；没有出处的发布日期、价格和基准分数不要编
-- 标题要具体，避免「AI 大全」
+- 优先覆盖：CPP 自然搜索关键词、Keywords 字段、竞品 CPP 侦察、ASO 工具选型、Apple Ads 与 CPP 协同
+- 角度是读者这周能执行的一件事（配置步骤、对比选型、避坑清单），不要写成只有口号的新闻稿
+- 若有近期公开讨论可作线索；没有出处的发布日期、价格和热度分数不要编
+- 标题要具体，避免「ASO 大全」「完整指南」这类空泛标题（除非角度非常窄）
 
-近期公开讨论（来自 Hacker News 近两周，仅供选题，事实仍要谨慎）：
-${recentNotes || '-（暂未拉到，请只写你能标明日期的变化）'}
+近期公开讨论（App Store / ASO / CPP 相关，仅供选题，事实仍要谨慎）：
+${recentNotes || '-（暂未拉到，请只写你能标明日期或官方文档支撑的变化）'}
 
 返回 JSON：{"ideas":[{"title":"","keyword":"","topic":"","angle":"一句话说明这篇文章解决什么问题"}]}`;
 }
@@ -132,6 +137,9 @@ function articlePrompt(idea) {
 目标读者：${site.niche.audience}
 语气：${site.niche.tone}
 
+可引用工具库（按需点名，至少提及 1 个与主题相关的工具或 App Store Connect）：
+${TOOLS_BRIEF}
+
 硬性要求：
 1. 正文 Markdown 格式，不要输出文章标题（H1），从正文段落开始。
 2. 至少 5 个二级标题（##），结构完整，逻辑递进；适当使用三级标题。
@@ -143,8 +151,9 @@ function articlePrompt(idea) {
 8. description 是搜索结果摘要，60-160 字，要包含核心关键词且有吸引力，不要写成标题的复述。
 9. tags 给 3-5 个中文标签。
 10. faq 与正文"常见问题"章节保持一致，3-4 条。
-11. 价格、发布日期、基准分数没有把握就写成「以官网当前说明为准」，不要编造精确数字。近期讨论只作线索：
+11. 价格、发布日期、热度分数没有把握就写成「以官网当前说明为准」，不要编造精确数字。近期讨论只作线索：
 ${recentNotes || '（无）'}
+12. 文中可自然链到本站 /tools/ 工具库或相关专题，但不要硬广堆砌。
 
 返回严格 JSON：
 {
@@ -323,10 +332,10 @@ function persistEnglish(slug, article) {
     title: article.title,
     description: article.description,
     pubDate: today(),
-    topic: article.topic || 'ai-tools',
+    topic: article.topic || site.niche.topics[0]?.slug || 'cpp',
     tags: article.tags ?? [],
     keyword: article.keyword,
-    author: 'AI Efficiency Lab',
+    author: site.titleEn,
     draft: false,
     aiGenerated: true,
     faq: article.faq ?? [],
@@ -339,25 +348,43 @@ function persistEnglish(slug, article) {
   return countEnWords(article.body);
 }
 
-async function fetchRecentAiNotes() {
-  const since = Math.floor(Date.now() / 1000) - 14 * 86400;
-  const url = `https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=12&numericFilters=created_at_i>${since}`;
+async function fetchHnNotes(query, limit = 8) {
+  const since = Math.floor(Date.now() / 1000) - 21 * 86400;
+  const url = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(query)}&tags=story&hitsPerPage=${limit}&numericFilters=created_at_i>${since}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(String(res.status));
+  const data = await res.json();
+  return (data.hits ?? [])
+    .filter((h) => h?.title)
+    .map((h) => {
+      const day = String(h.created_at || '').slice(0, 10);
+      const link = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
+      return `- ${h.title}（${day}，${link}）`;
+    });
+}
+
+async function fetchRecentAsoNotes() {
+  const queries = ['App Store', 'ASO', 'Custom Product Page', 'Apple Ads'];
+  const seen = new Set();
+  const lines = [];
   try {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(String(res.status));
-    const data = await res.json();
-    const lines = (data.hits ?? [])
-      .filter((h) => h?.title)
-      .slice(0, 10)
-      .map((h) => {
-        const day = String(h.created_at || '').slice(0, 10);
-        const link = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
-        return `- ${h.title}（${day}，${link}）`;
-      });
-    return lines.join('\n');
+    for (const q of queries) {
+      const batch = await fetchHnNotes(q, 6);
+      for (const line of batch) {
+        const key = line.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        lines.push(line);
+      }
+    }
+    // 固定附上官方文档锚点，避免模型漂到无关 AI 新闻
+    lines.unshift(
+      '- Apple Developer：Configure multiple product page versions / Enable keywords for a custom product page（https://developer.apple.com/help/app-store-connect/create-custom-product-pages/configure-multiple-product-page-versions/）'
+    );
+    return lines.slice(0, 12).join('\n');
   } catch (err) {
     console.log(`近期讨论拉取失败，将只要求模型标注不确定信息：${err.message}`);
-    return '';
+    return '- Apple Developer：Custom Product Pages keywords（官方文档，请以当前页面为准）';
   }
 }
 
@@ -374,8 +401,8 @@ async function main() {
     process.exit(1);
   }
   console.log(`模型：${llmInfo().model}  @  ${llmInfo().baseUrl}`);
-  recentNotes = await fetchRecentAiNotes();
-  if (recentNotes) console.log('已附上近两周公开讨论，选题会围绕当前 AI 变化。');
+  recentNotes = await fetchRecentAsoNotes();
+  if (recentNotes) console.log('已附上 App Store / ASO / CPP 相关线索，选题会围绕自然搜索增长。');
 
   const ideas = await planIdeas();
   console.log(`\n选题池：${ideas.length} 个可用选题`);

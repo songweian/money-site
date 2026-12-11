@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import { site, toolHref } from '../../../../site.config.mjs';
+import { ui } from '../../../i18n';
+
+const t = ui.en;
+const tools = site.tools;
+---
+
+<BaseLayout
+  lang="en"
+  title={t.toolsTitle}
+  description="ASO tool stack for organic CPP keywords, keyword research, and competitive intel — official consoles plus third-party platforms."
+>
+  <div class="container">
+    <Breadcrumb lang="en" items={[{ label: t.toolsTitle }]} />
+    <section class="section" style="padding-top:22px">
+      <h1>{t.toolsTitle}</h1>
+      <p style="color:var(--c-text-soft);max-width:68ch">{t.toolsIntro}</p>
+
+      <AdSlot slot="header" height={90} />
+
+      <div class="grid" style="margin-top:8px">
+        {
+          tools.map((tool) => (
+            <article class="card tool-card">
+              <div class="card__meta" style="margin-bottom:8px">
+                <span class="tag tag--brand">{tool.category === 'official' ? t.official : t.platform}</span>
+                <span class="tag">{tool.pricingEn || tool.pricing}</span>
+              </div>
+              <h2 class="card__title" style="font-size:1.2rem">{tool.name}</h2>
+              <p class="card__desc">{tool.bestForEn || tool.bestFor}</p>
+              <ul style="margin:10px 0 14px;padding-left:1.1em;color:var(--c-text-soft);font-size:0.95rem">
+                {(tool.highlightsEn || tool.highlights).map((h) => (
+                  <li>{h}</li>
+                ))}
+              </ul>
+              <a class="btn" href={toolHref(tool)} rel="noopener sponsored" target="_blank">
+                {t.visitTool}
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <AdSlot slot="footer" height={100} />
+    </section>
+  </div>
+</BaseLayout>

@@ -10,7 +10,7 @@ interface Props {
 }
 const { post, topicName, lang = 'zh' } = Astro.props;
 const { title, description, pubDate, tags, topic } = post.data;
-const topicInfo = lang === 'en' ? topics.en[topic] : topics.zh[topic] ?? site.niche.topics.find((t) => t.slug === topic);
+const topicInfo = (lang === 'en' ? topics.en[topic] : topics.zh[topic]) ?? undefined;
 const dateStr = pubDate.toLocaleDateString(lang === 'en' ? 'en-US' : 'zh-CN', {
   year: 'numeric',
   month: '2-digit',
