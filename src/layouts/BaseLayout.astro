@@ -150,6 +150,16 @@ const websiteSchema = {
       <meta name="baidu-site-verification" content={site.analytics.baiduSiteVerification} />
     )}
 
+    {
+      site.analytics?.cloudflareToken && (
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: site.analytics.cloudflareToken })}
+        />
+      )
+    }
+
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} is:inline />
     <slot name="head" />
   </head>

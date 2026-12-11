@@ -48,3 +48,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: 'false'
         run: npx wrangler@latest pages deploy dist --project-name money-site --branch main
+      - name: IndexNow / sitemap 通知
+        continue-on-error: true
+        run: npm run notify:index
