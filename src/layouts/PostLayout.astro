@@ -27,8 +27,9 @@ interface Props {
   slug: string;
   related: { title: string; href: string }[];
   lang?: Lang;
+  hasEnglishAlternate?: boolean;
 }
-const { frontmatter, headings, slug, related, lang = 'zh' } = Astro.props;
+const { frontmatter, headings, slug, related, lang = 'zh', hasEnglishAlternate = true } = Astro.props;
 const t = ui[lang];
 
 const topicInfo = lang === 'en' ? topics.en[frontmatter.topic] : topics.zh[frontmatter.topic];
@@ -76,7 +77,7 @@ const faqSchema =
     : null;
 ---
 
-<BaseLayout title={frontmatter.title} description={frontmatter.description} ogImage={frontmatter.heroImage} lang={lang}>
+<BaseLayout title={frontmatter.title} description={frontmatter.description} ogImage={frontmatter.heroImage} lang={lang} hasEnglishAlternate={hasEnglishAlternate}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(articleSchema)} is:inline />
   {faqSchema && <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} is:inline />}
 

@@ -2,19 +2,22 @@
 
 目标：用 Cloudflare + 搜索引擎数据闭环「内容生产 → 收录 → 点击 → 停留 → 变现」。
 
-> 当前 Agent 环境未授权 Cloudflare MCP；本手册用 Dashboard / API Token 完成同等操作。仓库内 `npm run traffic:report` 可在无 MCP 时做本地缺口分析，有 Token 时再拉 GraphQL。
+> 仓库内 `npm run traffic:report` 可做本地缺口分析；配置 `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ZONE_ID` 后会按 `loc.opengear.org` 拉 GraphQL。
 
-## 0. 公开探测结论（2026-12-08）
+## 0. Cloudflare 近 7 天结论（2026-12-19，仅 `loc.opengear.org`）
 
-| 信号 | 现状 | 影响 |
+| 信号 | 数据 | 影响 |
 | --- | --- | --- |
-| `https://loc.opengear.org` | HTTP 200，Astro 静态站 | 正常 |
-| `cf-cache-status` | `DYNAMIC`（HTML） | HTML 未走 zone 边缘缓存，TTFB/爬虫效率偏弱 |
-| `Cache-Control` | 默认 `max-age=0, must-revalidate` | 仓库已加 `public/_headers`（`s-maxage=86400`） |
-| Web Analytics token | 空 | 无法按页面看真实访问 |
-| GSC / 百度验证 | 空 | 无法看展示与点击，选题盲目 |
-| 内容结构 | 中文 105 篇；`ai-tools` 51 篇，其余栏目约 13–14 篇 | 栏目失衡，长尾覆盖不均 |
-| 英文镜像 | 16 篇 | 国际/AI 引用覆盖不足 |
+| 请求 / 访问 | 8339 requests，3406 visits | 有爬虫与探测，真人阅读仍薄 |
+| 状态码 | 404 = 4049（约 49%），200 = 3899 | 近一半请求打到不存在页面 |
+| 缓存 | HIT = 0，dynamic = 7479 | HTML 全程未命中边缘缓存 |
+| 搜索引擎爬虫 | Googlebot 28，Bingbot 41，Baiduspider 0 | 收录入口几乎没被百度碰到 |
+| AI 爬虫 | OAI-SearchBot 218，GPTBot 100 | AI 检索已在抓，但大量英文镜像 404 |
+| 英文覆盖 | 中文 119 篇 / 英文 16 篇 | ZH 页 hreflang 指向不存在的 `/en/posts/...` |
+| Web Analytics | Pages/Zone RUM 关闭 | 无法看页级停留与来源 |
+| GSC / 百度验证 | 页面无验证 meta | 无法用展示/点击指导选题 |
+
+最大可修复漏洞：中文文章声明了英文 alternate，但英文页不存在；海外访客还会被语言脚本跳到这些 404。本分支已改为「没有英文镜像就不声明、不跳转」。
 
 ## 1. 必做：Cloudflare Dashboard（一次性）
 

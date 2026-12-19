@@ -1,20 +1,23 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
-import { site } from '../../../site.config.mjs';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const enIds = new Set(
+    (await getCollection('enPosts', ({ data }) => !data.draft)).map((p) => p.id)
+  );
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post },
+    props: { post, hasEnglishAlternate: enIds.has(post.id) },
   }));
 }
 
 interface Props {
   post: CollectionEntry<'posts'>;
+  hasEnglishAlternate: boolean;
 }
-const { post } = Astro.props;
+const { post, hasEnglishAlternate } = Astro.props;
 const { Content, headings } = await render(post);
 
 // 相关文章：同栏目优先，不足时按标签相似度补齐
@@ -37,6 +40,7 @@ const related = [...sameTopic, ...tagRelated].map((p) => ({
   headings={headings}
   slug={post.id}
   related={related}
+  hasEnglishAlternate={hasEnglishAlternate}
 >
   <Content />
 </PostLayout>
