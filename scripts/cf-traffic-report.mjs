@@ -147,22 +147,33 @@ async function fetchCfGraphql(token, accountId) {
     };
   }
 
-  const end = new Date();
-  const start = new Date(end.getTime() - days * 86400000);
+  const host = new URL(site.url).host;
+  const untilH = new Date().toISOString();
+  const sinceH = new Date(Date.now() - Math.min(days, 7) * 86400000).toISOString();
   const query = `
-    query($zoneTag: string!, $start: Time!, $end: Time!) {
+    query($zoneTag: String!, $sinceH: Time!, $untilH: Time!, $host: String!) {
       viewer {
         zones(filter: { zoneTag: $zoneTag }) {
-          httpRequests1dGroups(limit: 40, filter: { date_geq: $start, date_lt: $end }) {
-            dimensions { date }
-            sum {
-              requests
-              cachedRequests
-              pageViews
-              threats
-              bytes
-              cachedBytes
-            }
+          totals: httpRequestsAdaptiveGroups(limit: 1, filter: { datetime_geq: $sinceH, datetime_leq: $untilH, clientRequestHttpHost: $host, requestSource: "eyeball" }) {
+            count
+            sum { edgeResponseBytes visits }
+          }
+          cache: httpRequestsAdaptiveGroups(limit: 20, filter: { datetime_geq: $sinceH, datetime_leq: $untilH, clientRequestHttpHost: $host, requestSource: "eyeball" }, orderBy: [count_DESC]) {
+            count
+            dimensions { cacheStatus }
+          }
+          status: httpRequestsAdaptiveGroups(limit: 20, filter: { datetime_geq: $sinceH, datetime_leq: $untilH, clientRequestHttpHost: $host, requestSource: "eyeball" }, orderBy: [count_DESC]) {
+            count
+            dimensions { edgeResponseStatus }
+          }
+          paths: httpRequestsAdaptiveGroups(limit: 15, filter: { datetime_geq: $sinceH, datetime_leq: $untilH, clientRequestHttpHost: $host, requestSource: "eyeball", edgeResponseStatus: 200 }, orderBy: [count_DESC]) {
+            count
+            dimensions { clientRequestPath }
+            sum { visits }
+          }
+          en404: httpRequestsAdaptiveGroups(limit: 10, filter: { datetime_geq: $sinceH, datetime_leq: $untilH, clientRequestHttpHost: $host, edgeResponseStatus: 404, clientRequestPath_like: "/en/posts/%" }, orderBy: [count_DESC]) {
+            count
+            dimensions { clientRequestPath }
           }
         }
       }
@@ -177,11 +188,7 @@ async function fetchCfGraphql(token, accountId) {
     },
     body: JSON.stringify({
       query,
-      variables: {
-        zoneTag: zoneHint,
-        start: start.toISOString().slice(0, 10),
-        end: end.toISOString().slice(0, 10),
-      },
+      variables: { zoneTag: zoneHint, sinceH, untilH, host },
     }),
   });
 
@@ -193,33 +200,46 @@ async function fetchCfGraphql(token, accountId) {
     };
   }
 
-  const groups = json?.data?.viewer?.zones?.[0]?.httpRequests1dGroups ?? [];
-  const totals = groups.reduce(
-    (acc, g) => {
-      acc.requests += g.sum.requests || 0;
-      acc.cachedRequests += g.sum.cachedRequests || 0;
-      acc.pageViews += g.sum.pageViews || 0;
-      acc.threats += g.sum.threats || 0;
-      acc.bytes += g.sum.bytes || 0;
-      return acc;
-    },
-    { requests: 0, cachedRequests: 0, pageViews: 0, threats: 0, bytes: 0 }
-  );
-  const cacheRatio = totals.requests ? totals.cachedRequests / totals.requests : 0;
+  const zone = json?.data?.viewer?.zones?.[0] ?? {};
+  const totalsRow = zone.totals?.[0] ?? { count: 0, sum: { visits: 0, edgeResponseBytes: 0 } };
+  const cacheRows = zone.cache ?? [];
+  const statusRows = zone.status ?? [];
+  const hit = cacheRows.find((r) => r.dimensions?.cacheStatus === 'hit')?.count || 0;
+  const requests = totalsRow.count || 0;
+  const cacheRatio = requests ? hit / requests : 0;
+  const notFound = statusRows.find((r) => r.dimensions?.edgeResponseStatus === 404)?.count || 0;
+  const visits = totalsRow.sum?.visits || 0;
 
   const cfActions = [];
-  if (cacheRatio < 0.5) {
+  if (cacheRatio < 0.2) {
     cfActions.push({
       priority: 'P0',
-      title: '缓存命中率偏低',
-      detail: `近 ${days} 天缓存命中 ${(cacheRatio * 100).toFixed(1)}%。确认 Cache Rule 已生效，并避免在 HTML 上设置 private/no-store。`,
+      title: 'HTML 几乎没有边缘缓存命中',
+      detail: `近 ${Math.min(days, 7)} 天 ${host} 缓存 HIT ${hit}/${requests}。确认 Cache Rule 已生效。`,
     });
   }
-  if (totals.pageViews < 100) {
+  if (requests && notFound / requests > 0.2) {
+    cfActions.push({
+      priority: 'P0',
+      title: '404 占比过高',
+      detail: `近窗 404=${notFound} / requests=${requests}。优先修 hreflang/缺失英文镜像，避免爬虫预算浪费。`,
+    });
+  }
+  if ((zone.en404 || []).length) {
+    cfActions.push({
+      priority: 'P0',
+      title: '英文文章镜像大量 404',
+      detail: (zone.en404 || [])
+        .slice(0, 5)
+        .map((r) => `${r.dimensions.clientRequestPath} ×${r.count}`)
+        .join('；'),
+    });
+  }
+  if (visits < 100) {
     cfActions.push({
       priority: 'P0',
       title: '页面浏览量仍处冷启动',
-      detail: `近 ${days} 天 pageViews=${totals.pageViews}。优先做收录（GSC/百度/IndexNow）与高意图长尾，而不是加广告位密度。`,
+      detail: `近窗 visits=${visits}。优先做收录（GSC/百度/IndexNow）与高意图长尾，而不是加广告位密度。`,
     });
   }
 
@@ -227,10 +247,14 @@ async function fetchCfGraphql(token, accountId) {
     ok: true,
     accountId,
     zoneId: zoneHint,
-    days,
-    totals,
+    host,
+    days: Math.min(days, 7),
+    totals: { requests, visits, bytes: totalsRow.sum?.edgeResponseBytes || 0, notFound, cacheHit: hit },
     cacheRatio,
-    series: groups.map((g) => ({ date: g.dimensions.date, ...g.sum })),
+    cache: cacheRows,
+    status: statusRows,
+    topPaths: zone.paths ?? [],
+    en404: zone.en404 ?? [],
     actions: cfActions,
   };
 }
@@ -268,7 +292,7 @@ async function main() {
   console.log('栏目分布：', report.topicCounts);
   if (cloudflare.ok) {
     console.log(
-      `CF 近${days}天：requests=${cloudflare.totals.requests} pageViews=${cloudflare.totals.pageViews} cache=${(
+      `CF 近${cloudflare.days}天 ${cloudflare.host}：requests=${cloudflare.totals.requests} visits=${cloudflare.totals.visits} 404=${cloudflare.totals.notFound} cacheHIT=${(
         cloudflare.cacheRatio * 100
       ).toFixed(1)}%`
     );

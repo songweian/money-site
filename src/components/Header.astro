@@ -4,10 +4,12 @@ import { ui, withLocale, type Lang } from '../i18n';
 
 interface Props {
   lang?: Lang;
+  hasEnglishAlternate?: boolean;
 }
-const { lang = 'zh' } = Astro.props;
+const { lang = 'zh', hasEnglishAlternate = true } = Astro.props;
 const t = ui[lang];
 const path = Astro.url.pathname;
+const enSwitchHref = hasEnglishAlternate ? withLocale('en', path) : '/en/';
 const href = (p: string) => withLocale(lang, p);
 const isActive = (p: string) => {
   const target = href(p);
@@ -31,7 +33,7 @@ const items = [
     </a>
     <div class="lang-switch" role="group" aria-label={t.language}>
       <a href={withLocale('zh', path)} data-set-lang="zh" aria-current={lang === 'zh' ? 'true' : undefined} lang="zh">中文</a>
-      <a href={withLocale('en', path)} data-set-lang="en" aria-current={lang === 'en' ? 'true' : undefined} lang="en">EN</a>
+      <a href={enSwitchHref} data-set-lang="en" aria-current={lang === 'en' ? 'true' : undefined} lang="en">EN</a>
     </div>
     <nav class="nav" aria-label={lang === 'en' ? 'Main' : '主导航'}>
       {
