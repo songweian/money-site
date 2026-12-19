@@ -1,0 +1,33 @@
+# Cloudflare Pages 响应头：配合 zone Cache Rule 让 HTML 可边缘缓存
+# 详见 docs/traffic-ops.md
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: interest-cohort=()
+  Cache-Control: public, max-age=300, s-maxage=86400
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/og/*
+  Cache-Control: public, max-age=86400, s-maxage=604800
+
+/favicon.svg
+  Cache-Control: public, max-age=86400, s-maxage=604800
+
+/ads.txt
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/robots.txt
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/sitemap-*.xml
+  Cache-Control: public, max-age=1800, s-maxage=3600
+
+/llms.txt
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/*.txt
+  Cache-Control: public, max-age=86400, s-maxage=604800

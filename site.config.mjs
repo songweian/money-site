@@ -47,6 +47,19 @@ export const site = {
       '小团队 AI 提效方案',
       'AI 自动回复邮件',
       'AI 数据整理工具',
+      // 高意图 / 转化向长尾（提流优先）
+      'Make 和 n8n 怎么选',
+      'ChatGPT Plus 值不值得开',
+      'Claude 和 ChatGPT 对比',
+      '免费 AI 绘图工具限额',
+      'AI 客服自动回复搭建',
+      'GitHub Actions 定时任务教程',
+      '提示词工程入门模板',
+      'AI 周报怎么写',
+      '个人知识库 AI 检索',
+      '中小企业 AI 落地清单',
+      'AI 编程助手团队怎么用',
+      '自动化流程怎么灰度上线',
     ],
     audience: '中小企业主、运营/市场从业者、独立开发者、想用 AI 提效的职场人',
     tone: '专业但不端着，讲人话，重实操，每个结论都要有可执行的步骤或数据支撑',
@@ -101,11 +114,18 @@ export const site = {
   // ===== 统计与站长工具 =====
   analytics: {
     // Cloudflare Web Analytics 的 token（免费、无 Cookie，合规压力小）
+    // Dashboard → Analytics & logs → Web Analytics → 创建站点后粘贴 token
     cloudflareToken: '',
     // Google Search Console 验证码（<meta name="google-site-verification">）
     googleSiteVerification: '',
     // 百度站长验证码
     baiduSiteVerification: '',
+  },
+
+  // ===== SEO / 收录加速 =====
+  seo: {
+    // IndexNow key（对应 public/<key>.txt）；部署后 npm run notify:index
+    indexNowKey: '86b1167522b9bb42a5c779c0b0915792',
   },
 };
 
