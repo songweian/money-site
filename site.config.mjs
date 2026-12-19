@@ -1,61 +1,205 @@
 /**
- * 站点总配置 —— 改这一个文件就能换赛道（niche）、换域名、开关广告。
+ * 站点总配置 —— 改这一个文件就能换赛道（niche）、换域名、开关广告、接入 ASO 工具库。
  * 生成脚本、SEO 组件、GitHub Actions 全部读取此处配置，无硬编码。
  */
 
 export const site = {
   // ===== 基础信息 =====
-  title: 'AI 效能实验室',
-  tagline: '用 AI 工具把工作效率翻倍的实战指南',
+  title: 'ASO 增长实验室',
+  titleEn: 'ASO Growth Lab',
+  tagline: 'CPP × 自然搜索关键词：把 App Store 增长打穿',
   description:
-    'AI 效能实验室专注评测 AI 工具、自动化工作流与效率提升方法，每天更新真实可落地的实操教程、横向对比与避坑指南。',
+    'ASO 增长实验室专注 App Store 优化实战：自定义产品页（CPP）自然搜索关键词、元数据布局、竞品情报与 ASO 工具选型，每天更新可落地的操作步骤与避坑指南。',
   // 生产域名（Cloudflare Pages 自定义域）
   url: 'https://loc.opengear.org',
   lang: 'zh-CN',
   locale: 'zh_CN',
   timezone: 'Asia/Shanghai',
   author: {
-    name: 'AI 效能实验室',
+    name: 'ASO 增长实验室',
     title: '编辑部',
   },
 
   // ===== 赛道 / 选题引擎配置 =====
   niche: {
-    name: 'AI 工具与效率提升',
-    // 内容生成时使用的领域描述，越具体，AI 产出的文章越聚焦
+    name: 'App Store 优化（ASO）与 CPP',
     brief:
-      '面向中文互联网从业者与中小企业主，聚焦 AI 工具评测、自动化工作流、提示词工程、效率软件横向对比，强调真实可落地的操作步骤与数据对比。',
-    // 固定栏目（每个栏目都会持续产出内容，形成专题页聚合）
+      '面向独立开发者、UA/ASO 运营与增长负责人，聚焦 App Store 自然搜索增长。核心命题：自定义产品页（CPP）已支持绑定 Keywords 字段中的词并出现在自然搜索结果——不懂 CPP 关键词玩法，基本上做不好当下的 ASO。内容强调官方规则、可执行步骤、工具选型与转化率优化，拒绝空泛方法论。',
+    // 当前主产栏目（生成引擎只从这里选题）
     topics: [
-      { slug: 'ai-tools', name: 'AI 工具评测', description: '主流 AI 工具的真实评测、定价对比与选型建议' },
-      { slug: 'automation', name: '自动化工作流', description: '用 n8n、Make、GitHub Actions 等把重复工作自动化' },
-      { slug: 'prompt', name: '提示词工程', description: '可直接复制的提示词模板与调优方法' },
-      { slug: 'productivity', name: '效率方法论', description: '个人与团队效能提升的系统方法与工具链' },
-      { slug: 'devops', name: '开发与运维', description: '开发者效率工具、部署与运维实践' },
+      {
+        slug: 'cpp',
+        name: 'CPP 自定义产品页',
+        description: '自然搜索 CPP 关键词分配、素材分层、转化率复盘与审核避坑',
+      },
+      {
+        slug: 'aso-keywords',
+        name: '关键词与自然搜索',
+        description: '100 字节 Keywords、标题副标题布局、热度难度与词群策略',
+      },
+      {
+        slug: 'aso-tools',
+        name: 'ASO 工具评测',
+        description: 'ASO.dev、MobileAction、AppTweak、Sensor Tower、ASO100 等选型对比',
+      },
+      {
+        slug: 'apple-ads',
+        name: 'Apple Ads',
+        description: 'Search Results 广告与 CPP 素材协同、出价与自然流量互补',
+      },
+      {
+        slug: 'competitor',
+        name: '竞品情报',
+        description: '竞品关键词矩阵、CPP 曝光侦测、榜单与评论洞察',
+      },
     ],
-    // 长尾关键词种子：生成引擎会围绕这些种子不断扩展变体
+    // 历史栏目：旧文章仍可访问专题页，但不参与新选题
+    archiveTopics: [
+      { slug: 'ai-tools', name: 'AI 工具评测', description: '历史栏目：AI 工具评测与选型（已归档）' },
+      { slug: 'automation', name: '自动化工作流', description: '历史栏目：自动化工作流（已归档）' },
+      { slug: 'prompt', name: '提示词工程', description: '历史栏目：提示词工程（已归档）' },
+      { slug: 'productivity', name: '效率方法论', description: '历史栏目：效率方法论（已归档）' },
+      { slug: 'devops', name: '开发与运维', description: '历史栏目：开发与运维（已归档）' },
+    ],
     keywordSeeds: [
-      'AI 工具推荐',
-      '免费 AI 工具',
-      'AI 写作工具对比',
-      'AI 办公自动化',
-      'n8n 自动化教程',
-      'ChatGPT 提示词模板',
-      'AI 效率提升方法',
-      'AI 工具性价比',
-      'AI 批量生成内容',
-      '小团队 AI 提效方案',
-      'AI 自动回复邮件',
-      'AI 数据整理工具',
+      'CPP 自然搜索关键词',
+      '自定义产品页 ASO',
+      'App Store CPP 怎么做',
+      'ASO 关键词工具推荐',
+      'ASO.dev CPP Explorer',
+      'MobileAction Organic CPP',
+      'Keywords 字段 100 字节',
+      'App Store 搜索转化率',
+      '竞品关键词分析',
+      'Apple Ads 与 CPP 协同',
+      'ASO100 关键词覆盖',
+      '自定义产品页审核被拒',
     ],
-    audience: '中小企业主、运营/市场从业者、独立开发者、想用 AI 提效的职场人',
-    tone: '专业但不端着，讲人话，重实操，每个结论都要有可执行的步骤或数据支撑',
+    audience: '独立开发者、ASO/UA 运营、增长负责人、出海 App 团队',
+    tone: '专家口吻但讲人话：先讲规则边界，再给步骤清单与工具组合；每个结论都要能在 App Store Connect 里点出来',
   },
+
+  // ===== ASO 工具库（写作注入 + /tools 变现页）=====
+  // affiliateUrl 为空时回退到 url；拿到联盟链接后只改这里即可全站生效
+  tools: [
+    {
+      id: 'app-store-connect',
+      name: 'App Store Connect',
+      url: 'https://appstoreconnect.apple.com',
+      affiliateUrl: '',
+      category: 'official',
+      pricing: '官方免费',
+      pricingEn: 'Official / free',
+      bestFor: '创建/审核 CPP、分配关键词、查看产品页分析',
+      bestForEn: 'Create and review CPPs, assign keywords, read product page analytics',
+      highlights: ['自定义产品页', '关键词分配', 'App 分析 · 产品页', 'Deep Link'],
+      highlightsEn: ['Custom Product Pages', 'Keyword assignment', 'App Analytics · Product Pages', 'Deep Link'],
+      regions: ['全球'],
+    },
+    {
+      id: 'aso-dev',
+      name: 'ASO.dev',
+      url: 'https://aso.dev',
+      affiliateUrl: '',
+      category: 'platform',
+      pricing: 'Freemium / 订阅',
+      pricingEn: 'Freemium / subscription',
+      bestFor: '独立开发者与中小团队做自然词挖掘和 CPP 侦察',
+      bestForEn: 'Indie and small teams mining organic terms and CPP intel',
+      highlights: ['查找自然关键词', 'CPP Explorer', '竞品关键词矩阵', '元数据编辑器'],
+      highlightsEn: ['Find organic keywords', 'CPP Explorer', 'Competitor keyword matrix', 'Metadata editor'],
+      regions: ['全球'],
+    },
+    {
+      id: 'mobileaction',
+      name: 'MobileAction',
+      url: 'https://www.mobileaction.co',
+      affiliateUrl: '',
+      category: 'platform',
+      pricing: '订阅制',
+      pricingEn: 'Subscription',
+      bestFor: '需要系统追踪「自然搜索里出现了哪些 CPP」的团队',
+      bestForEn: 'Teams that systematically track which CPPs appear in organic search',
+      highlights: ['Organic CPP Results', '按 App / 按关键词看 CPP', '竞品 CPP 创意', '关键词情报'],
+      highlightsEn: ['Organic CPP Results', 'CPP by app / by keyword', 'Competitor CPP creatives', 'Keyword intel'],
+      regions: ['全球'],
+    },
+    {
+      id: 'apptweak',
+      name: 'AppTweak',
+      url: 'https://www.apptweak.com',
+      affiliateUrl: '',
+      category: 'platform',
+      pricing: '订阅制',
+      pricingEn: 'Subscription',
+      bestFor: '需要研究报告级 ASO 分析与 CPP 策略文档的团队',
+      bestForEn: 'Teams that need research-grade ASO analysis and CPP strategy docs',
+      highlights: ['关键词研究', 'CPP 指南与案例', '元数据建议', '多商店支持'],
+      highlightsEn: ['Keyword research', 'CPP guides and cases', 'Metadata suggestions', 'Multi-store support'],
+      regions: ['全球'],
+    },
+    {
+      id: 'sensor-tower',
+      name: 'Sensor Tower',
+      url: 'https://sensortower.com',
+      affiliateUrl: '',
+      category: 'platform',
+      pricing: '企业订阅',
+      pricingEn: 'Enterprise subscription',
+      bestFor: '需要下载量估算、品类份额与大型竞品情报的团队',
+      bestForEn: 'Teams needing download estimates, category share, and large-scale intel',
+      highlights: ['市场估算', '关键词研究', '广告情报', '品类趋势'],
+      highlightsEn: ['Market estimates', 'Keyword research', 'Ads intel', 'Category trends'],
+      regions: ['全球'],
+    },
+    {
+      id: 'aso100',
+      name: 'ASO100',
+      url: 'https://www.aso100.com',
+      affiliateUrl: '',
+      category: 'platform',
+      pricing: 'Freemium / 订阅',
+      pricingEn: 'Freemium / subscription',
+      bestFor: '主攻中国区 App Store / 安卓商店的中文团队',
+      bestForEn: 'China-focused App Store / Android store teams',
+      highlights: ['关键词覆盖', '搜索指数', '竞品对比', '榜单监控'],
+      highlightsEn: ['Keyword coverage', 'Search index', 'Competitor compare', 'Chart monitoring'],
+      regions: ['中国'],
+    },
+    {
+      id: 'data-ai',
+      name: 'data.ai',
+      url: 'https://www.data.ai',
+      affiliateUrl: '',
+      category: 'platform',
+      pricing: '企业订阅',
+      pricingEn: 'Enterprise subscription',
+      bestFor: '需要跨市场下载与收入估算的增长/战略团队',
+      bestForEn: 'Growth and strategy teams needing cross-market download/revenue estimates',
+      highlights: ['下载与收入估算', '品类排行', '竞品监控'],
+      highlightsEn: ['Download and revenue estimates', 'Category rankings', 'Competitor monitoring'],
+      regions: ['全球'],
+    },
+    {
+      id: 'apple-ads',
+      name: 'Apple Ads',
+      url: 'https://ads.apple.com',
+      affiliateUrl: '',
+      category: 'official',
+      pricing: '按展示/点击消耗',
+      pricingEn: 'Spend-based',
+      bestFor: '用付费搜索验证词意，并把高转化 CPP 素材反哺自然搜索',
+      bestForEn: 'Validate intent with paid search and feed winning CPP creatives back to organic',
+      highlights: ['Search Results', 'CPP 素材投放', 'Search Match', '自定义产品页链接'],
+      highlightsEn: ['Search Results', 'CPP creative placements', 'Search Match', 'Custom product page links'],
+      regions: ['全球'],
+    },
+  ],
 
   // ===== 内容生产策略 =====
   content: {
-    postsPerRun: 1, // 每次自动化运行生成的文章数（建议 1-3，稳定养站）
-    minWords: 1400, // 正文最低字数门槛，低于此值判定为不合格并重试
+    postsPerRun: 1,
+    minWords: 1400,
     maxInternalLinks: 5,
     language: 'zh-CN',
   },
@@ -63,7 +207,6 @@ export const site = {
   // ===== 广告变现 =====
   ads: {
     enabled: true,
-    // AdSense 发布商 ID
     client: 'ca-pub-7888423026579133',
     slots: {
       header: '',
@@ -71,42 +214,58 @@ export const site = {
       sidebar: '',
       footer: '',
     },
-    // 未创建广告单元时由这段脚本走自动广告，Google 自行选位置
     autoAds: true,
   },
 
   // ===== 站点运营 =====
   nav: [
-    { href: '/', label: '首页' },
-    { href: '/topics/ai-tools/', label: 'AI 工具' },
-    { href: '/topics/automation/', label: '自动化' },
-    { href: '/topics/prompt/', label: '提示词' },
-    { href: '/about/', label: '关于' },
+    { href: '/', label: '首页', labelEn: 'Home' },
+    { href: '/topics/cpp/', label: 'CPP', labelEn: 'CPP' },
+    { href: '/topics/aso-keywords/', label: '关键词', labelEn: 'Keywords' },
+    { href: '/tools/', label: 'ASO 工具', labelEn: 'Tools' },
+    { href: '/about/', label: '关于', labelEn: 'About' },
   ],
   footerLinks: [
     { href: '/about/', label: '关于我们' },
+    { href: '/tools/', label: 'ASO 工具库' },
     { href: '/privacy/', label: '隐私政策' },
     { href: '/contact/', label: '联系我们' },
     { href: '/rss.xml', label: 'RSS' },
   ],
-  // 社交/外链（可留空）
   social: {
     github: '',
     x: '',
   },
-  // ICP / 版权信息（国内备案需要）
   icp: '',
-  copyrightHolder: 'AI 效能实验室',
+  copyrightHolder: 'ASO 增长实验室',
+  monetizationNote:
+    '本站通过展示广告与（可选）工具推广链接维持运营。评测结论独立于商业合作；含推广链接时会明确标注。',
 
-  // ===== 统计与站长工具 =====
   analytics: {
-    // Cloudflare Web Analytics 的 token（免费、无 Cookie，合规压力小）
     cloudflareToken: '',
-    // Google Search Console 验证码（<meta name="google-site-verification">）
     googleSiteVerification: '',
-    // 百度站长验证码
     baiduSiteVerification: '',
   },
 };
+
+/** 当前栏目 + 归档栏目（专题页路由与 i18n 用） */
+export function allTopics() {
+  return [...site.niche.topics, ...(site.niche.archiveTopics ?? [])];
+}
+
+/** 工具外链：优先联盟链接 */
+export function toolHref(tool) {
+  return (tool.affiliateUrl && String(tool.affiliateUrl).trim()) || tool.url;
+}
+
+/** 写入 LLM Prompt 的工具清单摘要 */
+export function toolsBrief() {
+  return site.tools
+    .map(
+      (t) =>
+        `- ${t.name}（${t.pricing}，${t.bestFor}）：${t.highlights.join('、')} → ${toolHref(t)}`
+    )
+    .join('\n');
+}
 
 export default site;

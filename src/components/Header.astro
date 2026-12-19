@@ -13,20 +13,17 @@ const isActive = (p: string) => {
   const target = href(p);
   return p === '/' ? path === target : path.startsWith(target);
 };
-const items = [
-  { href: '/', label: t.home, en: ui.en.home },
-  { href: '/topics/ai-tools/', label: t.navAi, en: ui.en.navAi },
-  { href: '/topics/automation/', label: t.navAutomation, en: ui.en.navAutomation },
-  { href: '/topics/prompt/', label: t.navPrompt, en: ui.en.navPrompt },
-  { href: '/about/', label: t.about, en: ui.en.about },
-  { href: '/search/', label: t.search, en: ui.en.search },
-];
+const items = site.nav.map((item) => ({
+  href: item.href,
+  label: lang === 'en' ? item.labelEn || item.label : item.label,
+  en: item.labelEn || item.label,
+}));
 ---
 
 <header class="site-header">
   <div class="container site-header__inner">
     <a class="brand" href={href('/')} data-en-href="/en/">
-      <span class="brand__mark" aria-hidden="true">AI</span>
+      <span class="brand__mark" aria-hidden="true">ASO</span>
       <span data-en={ui.en.siteTitle}>{lang === 'en' ? t.siteTitle : site.title}</span>
     </a>
     <div class="lang-switch" role="group" aria-label={t.language}>
