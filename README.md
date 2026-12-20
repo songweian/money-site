@@ -26,11 +26,16 @@
 
 ```
 site.config.mjs              # 站点总配置：换赛道、换域名、开关广告，改这里
-src/content/posts/           # 文章（Markdown，AI 生成 + 人工可改）
-src/pages/                   # 路由：首页/文章/栏目/搜索/RSS/robots
-src/components/              # 广告位、面包屑、卡片、结构化数据
+src/content/posts/           # 中文文章
+src/content/en/              # 英文镜像
+src/lib/                     # i18n、文章查询、日期/阅读时长
+src/views/                   # 首页/归档/栏目/搜索等可复用页面
+src/pages/                   # 路由：只负责取数并交给 view
+src/components/              # 导航、卡片、分页、广告位、结构化数据
+src/layouts/                 # 全站骨架与文章阅读页
 scripts/generate-content.mjs # 内容生成引擎
 scripts/seo-audit.mjs        # 构建产物 SEO 自检
+scripts/traffic-report.mjs   # 栏目缺口 + Cloudflare 流量报告
 .github/workflows/           # 每日生成 + CI 校验
 ```
 

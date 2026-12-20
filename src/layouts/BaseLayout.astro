@@ -188,6 +188,17 @@ const websiteSchema = {
     <Footer lang={lang} />
     <script is:inline>
       (function () {
+        var toggle = document.querySelector('[data-nav-toggle]');
+        var nav = document.getElementById('site-nav');
+        if (!toggle || !nav) return;
+        toggle.addEventListener('click', function () {
+          var open = nav.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      })();
+    </script>
+    <script is:inline>
+      (function () {
         function destFor(lang) {
           var path = location.pathname;
           var isEn = path === '/en' || path.indexOf('/en/') === 0;

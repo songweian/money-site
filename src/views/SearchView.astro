@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ui, withLocale, type Lang } from '../lib/i18n';
+import { listPublishedPosts, postHref } from '../lib/posts';
+import { fillTemplate } from '../lib/format';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'zh' } = Astro.props;
+const t = ui[lang];
+const posts = await listPublishedPosts(lang);
+const index = posts.map((post) => ({
+  t: post.data.title,
+  d: post.data.description,
+  u: postHref(lang, post.id),
+  k: [post.data.topic, ...(post.data.tags ?? []), post.data.keyword].filter(Boolean).join(' '),
+}));
+const description =
+  lang === 'en'
+    ? 'Search every English article on AI Efficiency Lab. Find tool comparisons, automation walkthroughs, and productivity checklists.'
+    : `按关键词搜索全部文章，快速找到 AI 工具评测、自动化教程、提示词模板与效率方法论内容，支持标题、摘要和标签匹配。`;
+---
+
+<BaseLayout lang={lang} title={t.searchTitle} description={description}>
+  <div class="container prose">
+    <section class="section" style="padding-top:34px">
+      <h1>{t.searchTitle}</h1>
+      <form class="search-form" action={withLocale(lang, '/search/')} method="get" role="search">
+        <input
+          class="search-input"
+          id="q"
+          name="q"
+          type="search"
+          placeholder={t.searchPlaceholder}
+          autocomplete="off"
+        />
+      </form>
+      <div class="search-results" id="results"></div>
+      <p class="empty" id="hint">{fillTemplate(t.searchHint, { n: index.length })}</p>
+    </section>
+  </div>
+
+  <script is:inline define:vars={{ index, emptyText: t.searchEmpty }}>
+    const q = document.getElementById('q');
+    const box = document.getElementById('results');
+    const hint = document.getElementById('hint');
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function render(term) {
+      const t = term.trim().toLowerCase();
+      if (!t) {
+        box.innerHTML = '';
+        hint.style.display = 'block';
+        return;
+      }
+      hint.style.display = 'none';
+      const hits = index
+        .map((p) => {
+          const hay = (p.t + ' ' + p.d + ' ' + p.k).toLowerCase();
+          let score = 0;
+          if (p.t.toLowerCase().includes(t)) score += 5;
+          if (p.k.toLowerCase().includes(t)) score += 3;
+          if (hay.includes(t)) score += 1;
+          return { p, score };
+        })
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 20);
+
+      box.innerHTML = hits.length
+        ? hits
+            .map(
+              (x) =>
+                `<a class="card" href="${x.p.u}"><h3 class="card__title">${esc(x.p.t)}</h3><p class="card__desc">${esc(x.p.d)}</p></a>`
+            )
+            .join('')
+        : `<p class="empty">${emptyText}</p>`;
+    }
+
+    q.addEventListener('input', (e) => render(e.target.value));
+    const params = new URLSearchParams(location.search).get('q');
+    if (params) {
+      q.value = params;
+      render(params);
+    }
+  </script>
+</BaseLayout>

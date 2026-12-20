@@ -1,38 +1,32 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
+import {
+  adjacentPosts,
+  listEnglishIds,
+  listPublishedPosts,
+  readPostBody,
+  relatedPosts,
+} from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  const enIds = new Set(
-    (await getCollection('enPosts', ({ data }) => !data.draft)).map((p) => p.id)
-  );
+  const posts = await listPublishedPosts('zh');
+  const enIds = await listEnglishIds();
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post, hasEnglishAlternate: enIds.has(post.id) },
+    props: { post, posts, hasEnglishAlternate: enIds.has(post.id) },
   }));
 }
 
 interface Props {
   post: CollectionEntry<'posts'>;
+  posts: CollectionEntry<'posts'>[];
   hasEnglishAlternate: boolean;
 }
-const { post, hasEnglishAlternate } = Astro.props;
+const { post, posts, hasEnglishAlternate } = Astro.props;
 const { Content, headings } = await render(post);
-
-// 相关文章：同栏目优先，不足时按标签相似度补齐
-const all = (await getCollection('posts', ({ data }) => !data.draft)).filter(
-  (p) => p.id !== post.id
-);
-const sameTopic = all.filter((p) => p.data.topic === post.data.topic).slice(0, 4);
-const tagRelated = all
-  .filter((p) => p.data.topic !== post.data.topic)
-  .filter((p) => (p.data.tags ?? []).some((t) => (post.data.tags ?? []).includes(t)))
-  .slice(0, 4 - sameTopic.length);
-const related = [...sameTopic, ...tagRelated].map((p) => ({
-  title: p.data.title,
-  href: `/posts/${p.id}/`,
-}));
+const related = relatedPosts(post, posts, 'zh');
+const adjacent = adjacentPosts(post, posts);
 ---
 
 <PostLayout
@@ -40,6 +34,9 @@ const related = [...sameTopic, ...tagRelated].map((p) => ({
   headings={headings}
   slug={post.id}
   related={related}
+  newer={adjacent.newer}
+  older={adjacent.older}
+  body={readPostBody(post, 'zh')}
   hasEnglishAlternate={hasEnglishAlternate}
 >
   <Content />

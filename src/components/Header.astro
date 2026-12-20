@@ -1,6 +1,6 @@
 ---
 import { site } from '../../site.config.mjs';
-import { ui, withLocale, type Lang } from '../i18n';
+import { ui, withLocale, type Lang } from '../lib/i18n';
 
 interface Props {
   lang?: Lang;
@@ -13,37 +13,39 @@ const enSwitchHref = hasEnglishAlternate ? withLocale('en', path) : '/en/';
 const href = (p: string) => withLocale(lang, p);
 const isActive = (p: string) => {
   const target = href(p);
-  return p === '/' ? path === target : path.startsWith(target);
+  if (p === '/') return path === target;
+  if (p === '/posts/') return path === target || path.startsWith(href('/posts/page/'));
+  return path === target || path.startsWith(target);
 };
 const items = [
-  { href: '/', label: t.home, en: ui.en.home },
-  { href: '/topics/ai-tools/', label: t.navAi, en: ui.en.navAi },
-  { href: '/topics/automation/', label: t.navAutomation, en: ui.en.navAutomation },
-  { href: '/topics/prompt/', label: t.navPrompt, en: ui.en.navPrompt },
-  { href: '/about/', label: t.about, en: ui.en.about },
-  { href: '/search/', label: t.search, en: ui.en.search },
+  { href: '/', label: t.home },
+  { href: '/posts/', label: t.navArchive },
+  { href: '/topics/ai-tools/', label: t.navAi },
+  { href: '/topics/automation/', label: t.navAutomation },
+  { href: '/topics/prompt/', label: t.navPrompt },
+  { href: '/topics/productivity/', label: t.navProductivity },
+  { href: '/topics/devops/', label: t.navDevops },
+  { href: '/search/', label: t.search },
 ];
 ---
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="brand" href={href('/')} data-en-href="/en/">
+    <a class="brand" href={href('/')}>
       <span class="brand__mark" aria-hidden="true">AI</span>
-      <span data-en={ui.en.siteTitle}>{lang === 'en' ? t.siteTitle : site.title}</span>
+      <span>{lang === 'en' ? t.siteTitle : site.title}</span>
     </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
+      {t.menu}
+    </button>
     <div class="lang-switch" role="group" aria-label={t.language}>
       <a href={withLocale('zh', path)} data-set-lang="zh" aria-current={lang === 'zh' ? 'true' : undefined} lang="zh">中文</a>
       <a href={enSwitchHref} data-set-lang="en" aria-current={lang === 'en' ? 'true' : undefined} lang="en">EN</a>
     </div>
-    <nav class="nav" aria-label={lang === 'en' ? 'Main' : '主导航'}>
+    <nav class="nav" id="site-nav" aria-label={lang === 'en' ? 'Main' : '主导航'}>
       {
         items.map((item) => (
-          <a
-            href={href(item.href)}
-            aria-current={isActive(item.href) ? 'page' : undefined}
-            data-en={item.en}
-            data-en-href={withLocale('en', item.href)}
-          >
+          <a href={href(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>
             {item.label}
           </a>
         ))

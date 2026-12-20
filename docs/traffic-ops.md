@@ -88,7 +88,7 @@ npm run traffic:report
 ## 5. 相关命令
 
 ```bash
-npm run traffic:report   # 本地缺口 +（可选）CF GraphQL
+npm run traffic:report   # 本地缺口 +（可选）CF GraphQL；旧命令 scripts/cf-traffic-report.mjs 仍可用
 npm run notify:index     # IndexNow + sitemap ping
 npm run seo:audit        # 构建后 SEO 自检
 npm run gen -- --topic=automation

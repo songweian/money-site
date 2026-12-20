@@ -7,15 +7,15 @@
 import { site } from '../../site.config.mjs';
 
 interface Props {
-  slot?: 'header' | 'inArticle' | 'sidebar' | 'footer';
+  placement?: 'header' | 'inArticle' | 'sidebar' | 'footer';
   label?: string;
   height?: number;
   style?: string;
 }
-const { slot = 'inArticle', label = '广告', height = 100, style = 'display:block' } = Astro.props;
+const { placement = 'inArticle', label = '广告', height = 100, style = 'display:block' } = Astro.props;
 
 const client = site.ads.client;
-const slotId = site.ads.slots?.[slot] ?? '';
+const slotId = site.ads.slots?.[placement] ?? '';
 const live = site.ads.enabled && client && slotId;
 // 未批准时不向线上输出占位块，避免审核员把页面当成未完成
 const showPlaceholder = !live && import.meta.env.DEV;
@@ -40,7 +40,7 @@ const showPlaceholder = !live && import.meta.env.DEV;
           </>
         ) : (
           <div class="adslot__placeholder" style={`min-height:${height}px`}>
-            广告位 · {slot}（AdSense 批准后在此展示）
+            广告位 · {placement}（AdSense 批准后在此展示）
           </div>
         )
       }

@@ -1,33 +1,35 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import PostLayout from '../../../layouts/PostLayout.astro';
+import { adjacentPosts, listPublishedPosts, readPostBody, relatedPosts } from '../../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('enPosts', ({ data }) => !data.draft);
+  const posts = await listPublishedPosts('en');
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post },
+    props: { post, posts },
   }));
 }
 
 interface Props {
   post: CollectionEntry<'enPosts'>;
+  posts: CollectionEntry<'enPosts'>[];
 }
-const { post } = Astro.props;
+const { post, posts } = Astro.props;
 const { Content, headings } = await render(post);
-
-const all = (await getCollection('enPosts', ({ data }) => !data.draft)).filter((p) => p.id !== post.id);
-const sameTopic = all.filter((p) => p.data.topic === post.data.topic).slice(0, 4);
-const tagRelated = all
-  .filter((p) => p.data.topic !== post.data.topic)
-  .filter((p) => (p.data.tags ?? []).some((t) => (post.data.tags ?? []).includes(t)))
-  .slice(0, 4 - sameTopic.length);
-const related = [...sameTopic, ...tagRelated].map((p) => ({
-  title: p.data.title,
-  href: `/en/posts/${p.id}/`,
-}));
+const related = relatedPosts(post, posts, 'en');
+const adjacent = adjacentPosts(post, posts);
 ---
 
-<PostLayout lang="en" frontmatter={post.data} headings={headings} slug={post.id} related={related}>
+<PostLayout
+  lang="en"
+  frontmatter={post.data}
+  headings={headings}
+  slug={post.id}
+  related={related}
+  newer={adjacent.newer}
+  older={adjacent.older}
+  body={readPostBody(post, 'en')}
+>
   <Content />
 </PostLayout>

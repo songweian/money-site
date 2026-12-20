@@ -2,8 +2,11 @@
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import AdSlot from '../components/AdSlot.astro';
+import PostPager from '../components/PostPager.astro';
 import { site } from '../../site.config.mjs';
-import { topics, ui, withLocale, type Lang } from '../i18n';
+import { topics, ui, withLocale, type Lang } from '../lib/i18n';
+import { estimateReadingMinutes, fillTemplate, formatDate } from '../lib/format';
+import type { SitePost } from '../lib/posts';
 
 interface Heading {
   depth: number;
@@ -26,22 +29,29 @@ interface Props {
   headings: Heading[];
   slug: string;
   related: { title: string; href: string }[];
+  newer?: SitePost;
+  older?: SitePost;
+  body?: string;
   lang?: Lang;
   hasEnglishAlternate?: boolean;
 }
-const { frontmatter, headings, slug, related, lang = 'zh', hasEnglishAlternate = true } = Astro.props;
+const {
+  frontmatter,
+  headings,
+  slug,
+  related,
+  newer,
+  older,
+  body = '',
+  lang = 'zh',
+  hasEnglishAlternate = true,
+} = Astro.props;
 const t = ui[lang];
 
-const topicInfo = lang === 'en' ? topics.en[frontmatter.topic] : topics.zh[frontmatter.topic];
-const toc = headings.filter((h) => h.depth === 2);
+const topicInfo = topics[lang][frontmatter.topic];
+const toc = headings.filter((heading) => heading.depth === 2);
 const postUrl = new URL(withLocale(lang, `/posts/${slug}/`), site.url).toString();
-const fmt = (d: Date) =>
-  d.toLocaleDateString(lang === 'en' ? 'en-US' : 'zh-CN', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: site.timezone,
-  });
+const minutes = estimateReadingMinutes(body, lang);
 
 const articleSchema = {
   '@context': 'https://schema.org',
@@ -68,10 +78,10 @@ const faqSchema =
     ? {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: frontmatter.faq.map((f) => ({
+        mainEntity: frontmatter.faq.map((item) => ({
           '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
         })),
       }
     : null;
@@ -92,25 +102,24 @@ const faqSchema =
 
     <article class="post-head">
       <h1>{frontmatter.title}</h1>
-      <p style="font-size:1.08rem;color:var(--c-text-soft);margin-bottom:16px">
-        {frontmatter.description}
-      </p>
+      <p class="post-lead">{frontmatter.description}</p>
       <div class="post-meta">
         <span>{frontmatter.author ?? site.author.name}</span>
-        <time datetime={frontmatter.pubDate.toISOString()}>{t.publishedOn} {fmt(frontmatter.pubDate)}</time>
+        <time datetime={frontmatter.pubDate.toISOString()}>{t.publishedOn} {formatDate(frontmatter.pubDate, lang)}</time>
         {frontmatter.updatedDate && (
-          <time datetime={frontmatter.updatedDate.toISOString()}>{t.updatedOn} {fmt(frontmatter.updatedDate)}</time>
+          <time datetime={frontmatter.updatedDate.toISOString()}>{t.updatedOn} {formatDate(frontmatter.updatedDate, lang)}</time>
         )}
+        <span>{fillTemplate(t.readingTime, { n: minutes })}</span>
         {topicInfo && <a href={withLocale(lang, `/topics/${frontmatter.topic}/`)}>{topicInfo.name}</a>}
       </div>
 
-      <AdSlot slot="header" label={t.ad} height={90} />
+      <AdSlot placement="header" label={t.ad} height={90} />
 
       {toc.length >= 3 && (
         <nav class="toc" aria-label={t.toc}>
           <p class="toc__title">{t.toc}</p>
           <ol>
-            {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            {toc.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
           </ol>
         </nav>
       )}
@@ -120,22 +129,22 @@ const faqSchema =
       </div>
 
       {frontmatter.tags && frontmatter.tags.length > 0 && (
-        <p style="margin-top:30px">
-          {frontmatter.tags.map((t) => <span class="tag" style="margin-right:6px">#{t}</span>)}
+        <p class="post-tags">
+          {frontmatter.tags.map((tag) => <span class="tag">#{tag}</span>)}
         </p>
       )}
 
-      <AdSlot slot="footer" label={t.ad} height={100} />
+      <AdSlot placement="footer" label={t.ad} height={100} />
 
       {
         frontmatter.faq && frontmatter.faq.length > 0 && (
           <section class="faq">
             <h2>{t.faq}</h2>
             <dl>
-              {frontmatter.faq.map((f) => (
+              {frontmatter.faq.map((item) => (
                 <>
-                  <dt>{f.q}</dt>
-                  <dd>{f.a}</dd>
+                  <dt>{item.q}</dt>
+                  <dd>{item.a}</dd>
                 </>
               ))}
             </dl>
@@ -144,13 +153,15 @@ const faqSchema =
       }
     </article>
 
+    <PostPager lang={lang} newer={newer} older={older} />
+
     {related.length > 0 && (
       <section class="related">
         <h2>{t.related}</h2>
-        <ul style="list-style:none;padding:0">
-          {related.map((r) => (
-            <li style="margin-bottom:8px">
-              <a href={r.href}>{r.title}</a>
+        <ul class="related__list">
+          {related.map((item) => (
+            <li>
+              <a href={item.href}>{item.title}</a>
             </li>
           ))}
         </ul>

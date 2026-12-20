@@ -15,7 +15,7 @@
     "gen:dry": "node scripts/generate-content.mjs --dry-run",
     "seo:audit": "node scripts/seo-audit.mjs",
     "notify:index": "node scripts/notify-index.mjs",
-    "traffic:report": "node scripts/cf-traffic-report.mjs"
+    "traffic:report": "node scripts/traffic-report.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.11",

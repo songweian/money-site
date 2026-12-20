@@ -1,0 +1,16 @@
+---
+import ArchiveView from '../../../views/ArchiveView.astro';
+import { listPublishedPosts, PAGE_SIZE } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await listPublishedPosts('zh');
+  const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({
+    params: { page: String(i + 2) },
+  }));
+}
+
+const page = Number(Astro.params.page);
+---
+
+<ArchiveView lang="zh" page={page} />

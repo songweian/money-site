@@ -1,0 +1,39 @@
+---
+import { ui, type Lang } from '../lib/i18n';
+import { archivePageHref } from '../lib/posts';
+import { fillTemplate } from '../lib/format';
+
+interface Props {
+  lang?: Lang;
+  page: number;
+  totalPages: number;
+}
+const { lang = 'zh', page, totalPages } = Astro.props;
+const t = ui[lang];
+---
+
+{
+  totalPages > 1 && (
+    <nav class="pagination" aria-label={fillTemplate(t.pageStatus, { page, total: totalPages })}>
+      {page > 1 ? (
+        <a class="btn btn--ghost" href={archivePageHref(lang, page - 1)}>
+          {t.prevPage}
+        </a>
+      ) : (
+        <span class="btn btn--ghost" aria-disabled="true">
+          {t.prevPage}
+        </span>
+      )}
+      <span class="pagination__status">{fillTemplate(t.pageStatus, { page, total: totalPages })}</span>
+      {page < totalPages ? (
+        <a class="btn btn--ghost" href={archivePageHref(lang, page + 1)}>
+          {t.nextPage}
+        </a>
+      ) : (
+        <span class="btn btn--ghost" aria-disabled="true">
+          {t.nextPage}
+        </span>
+      )}
+    </nav>
+  )
+}
