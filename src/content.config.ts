@@ -11,7 +11,7 @@ const postSchema = z.object({
     tags: z.array(z.string()).default([]),
     // 主关键词：文章页面的 SEO 焦点
     keyword: z.string().optional(),
-    author: z.string().default('AI 效能实验室'),
+    author: z.string().default('ASO 增长实验室'),
     draft: z.boolean().default(false),
     noindex: z.boolean().default(false),
     heroImage: z.string().optional(),
