@@ -13,6 +13,8 @@ interface Props {
   noindex?: boolean;
   bodyClass?: string;
   lang?: Lang;
+  /** 当前路径是否存在英文镜像。缺省 true（栏目/关于等静态页都有 /en/）。 */
+  hasEnglishAlternate?: boolean;
 }
 
 const {
@@ -23,6 +25,7 @@ const {
   noindex = false,
   bodyClass = '',
   lang = 'zh',
+  hasEnglishAlternate = true,
 } = Astro.props;
 
 const t = ui[lang];
@@ -55,7 +58,7 @@ const websiteSchema = {
 ---
 
 <!doctype html>
-<html lang={lang === 'en' ? 'en' : site.lang}>
+<html lang={lang === 'en' ? 'en' : site.lang} data-en-alternate={hasEnglishAlternate ? '1' : '0'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -73,12 +76,21 @@ const websiteSchema = {
         var path = location.pathname;
         if (/\.(xml|txt|svg|json|jpg|png|webp|ico)$/i.test(path)) return;
         var isEn = path === '/en' || path.indexOf('/en/') === 0;
-        function toEn(p) { return p === '/' ? '/en/' : '/en' + p; }
+        var hasEn = document.documentElement.getAttribute('data-en-alternate') !== '0';
+        function toEn(p) {
+          if (!hasEn) return '/en/';
+          return p === '/' ? '/en/' : '/en' + p;
+        }
         function toZh(p) {
           var rest = p.replace(/^\/en/, '') || '/';
           return rest.charAt(0) === '/' ? rest : '/' + rest;
         }
-        if (pref === 'en' && !isEn) { location.replace(toEn(path) + location.search + location.hash); return; }
+        // 没有英文镜像时，不要把海外访客/英文偏好跳到 404
+        if (pref === 'en' && !isEn) {
+          if (!hasEn) return;
+          location.replace(toEn(path) + location.search + location.hash);
+          return;
+        }
         if (pref === 'zh' && isEn) { location.replace(toZh(path) + location.search + location.hash); return; }
         if (pref === 'en' || pref === 'zh') return;
         if (/bot|spider|crawl|slurp|mediapartners/i.test(navigator.userAgent)) return;
@@ -87,7 +99,10 @@ const websiteSchema = {
         function apply(code) {
           if (!code) { finish(); return; }
           var wantEn = !ZH[code];
-          if (wantEn && !isEn) location.replace(toEn(path) + location.search + location.hash);
+          if (wantEn && !isEn) {
+            if (!hasEn) { finish(); return; }
+            location.replace(toEn(path) + location.search + location.hash);
+          }
           else if (!wantEn && isEn) location.replace(toZh(path) + location.search + location.hash);
           else finish();
         }
@@ -111,7 +126,7 @@ const websiteSchema = {
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" hreflang="zh-CN" href={zhURL} />
-    <link rel="alternate" hreflang="en" href={enURL} />
+    {hasEnglishAlternate && <link rel="alternate" hreflang="en" href={enURL} />}
     <link rel="alternate" hreflang="x-default" href={zhURL} />
     <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'} />
     <meta name="author" content={site.author.name} />
@@ -130,6 +145,7 @@ const websiteSchema = {
     <meta name="twitter:image" content={ogImageURL} />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="/favicon.ico" />
     <link rel="alternate" type="application/rss+xml" title={`${brand} RSS`} href={withLocale(lang, '/rss.xml')} />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -150,23 +166,45 @@ const websiteSchema = {
       <meta name="baidu-site-verification" content={site.analytics.baiduSiteVerification} />
     )}
 
+    {
+      site.analytics?.cloudflareToken && (
+        <script
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: site.analytics.cloudflareToken })}
+        />
+      )
+    }
+
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} is:inline />
     <slot name="head" />
   </head>
   <body class={bodyClass}>
     <a class="skip-link" href="#main" data-en={ui.en.skip}>{lang === 'en' ? t.skip : ui.zh.skip}</a>
-    <Header lang={lang} />
+    <Header lang={lang} hasEnglishAlternate={hasEnglishAlternate} />
     <main id="main">
       <slot />
     </main>
     <Footer lang={lang} />
     <script is:inline>
       (function () {
+        var toggle = document.querySelector('[data-nav-toggle]');
+        var nav = document.getElementById('site-nav');
+        if (!toggle || !nav) return;
+        toggle.addEventListener('click', function () {
+          var open = nav.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      })();
+    </script>
+    <script is:inline>
+      (function () {
         function destFor(lang) {
           var path = location.pathname;
           var isEn = path === '/en' || path.indexOf('/en/') === 0;
+          var hasEn = document.documentElement.getAttribute('data-en-alternate') !== '0';
           var dest = lang === 'en'
-            ? (isEn ? path : (path === '/' ? '/en/' : '/en' + path))
+            ? (isEn ? path : (!hasEn ? '/en/' : (path === '/' ? '/en/' : '/en' + path)))
             : (isEn ? (path.replace(/^\/en/, '') || '/') : path);
           if (dest.charAt(0) !== '/') dest = '/' + dest;
           if (dest !== '/' && !dest.endsWith('/') && !/\.[a-z0-9]+$/i.test(dest)) dest += '/';

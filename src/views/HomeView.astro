@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { topics, ui, withLocale, type Lang } from '../lib/i18n';
+import { listPublishedPosts } from '../lib/posts';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'zh' } = Astro.props;
+const t = ui[lang];
+const posts = await listPublishedPosts(lang);
+const latest = posts.slice(0, 6);
+const topicCounts = Object.entries(topics[lang]).map(([slug, topic]) => ({
+  slug,
+  ...topic,
+  count: posts.filter((post) => post.data.topic === slug).length,
+}));
+---
+
+<BaseLayout lang={lang} description={t.siteDescription}>
+  <section class="hero">
+    <div class="container">
+      <p class="hero__eyebrow">{t.siteTitle}</p>
+      <h1>{t.tagline}</h1>
+      <p class="hero__sub">{t.siteDescription}</p>
+      <div class="hero__actions">
+        <a class="btn" href={posts[0] ? withLocale(lang, `/posts/${posts[0].id}/`) : withLocale(lang, '/posts/')}>
+          {t.readLatest}
+        </a>
+        <a class="btn btn--ghost" href={withLocale(lang, '/posts/')}>{t.navArchive}</a>
+        <a class="btn btn--ghost" href={withLocale(lang, '/rss.xml')}>{t.subscribe}</a>
+      </div>
+      <div class="hero__stats">
+        <div><b>{posts.length}</b> {t.articles}</div>
+        <div><b>{topicCounts.length}</b> {t.topicCount}</div>
+        <div><b>{t.daily}</b> {t.dailyHint}</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="section">
+      <div class="section__head">
+        <h2>{t.latest}</h2>
+        <a href={withLocale(lang, '/posts/')}>{t.browseTopics}</a>
+      </div>
+      {
+        latest.length > 0 ? (
+          <div class="grid">
+            {latest.map((post) => (
+              <PostCard post={post} lang={lang} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">{t.emptyPosts}</p>
+        )
+      }
+    </section>
+
+    <AdSlot placement="inArticle" height={110} />
+
+    <section class="section">
+      <div class="section__head"><h2>{t.browseByTopic}</h2></div>
+      <div class="grid">
+        {
+          topicCounts.map((topic) => (
+            <a class="card" href={withLocale(lang, `/topics/${topic.slug}/`)}>
+              <h3 class="card__title">{topic.name}</h3>
+              <p class="card__desc">{topic.description}</p>
+              <div class="card__meta">
+                <span class="tag tag--brand">
+                  {topic.count} {t.postsUnit}
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <AdSlot placement="footer" height={110} />
+  </div>
+</BaseLayout>

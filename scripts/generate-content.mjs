@@ -108,11 +108,20 @@ ${existingTitles.length ? existingTitles.map((t) => `- ${t}`).join('\n') : '-（
 已经用过的核心关键词（严禁重复）：
 ${existingKeywords.length ? existingKeywords.join('、') : '（无）'}
 
+栏目存量（选题时优先补齐篇数偏少的栏目，避免全部挤在同一 topic）：
+${site.niche.topics
+  .map((t) => {
+    const n = existing.filter((e) => e.topic === t.slug).length;
+    return `- ${t.slug}: 已有 ${n} 篇`;
+  })
+  .join('\n')}
+
 请产出 ${Math.max(count * 3, 6)} 个新的文章选题，要求：
 - 每个选题必须落在「最近两周正在发生的 AI 变化」上：新模型、新价格、新接口、新政策或新的工作流做法
 - 角度仍是读者这周能执行的一件事（对比、试用步骤、选型、避坑），不要写成只有口号的新闻稿
 - 优先使用下面提供的近期公开讨论；没有出处的发布日期、价格和基准分数不要编
 - 标题要具体，避免「AI 大全」
+- 选题的 topic 分布尽量均匀，优先覆盖存量偏少的栏目；高搜索意图长尾（怎么选/值不值得/限额/搭建步骤）优先
 
 近期公开讨论（来自 Hacker News 近两周，仅供选题，事实仍要谨慎）：
 ${recentNotes || '-（暂未拉到，请只写你能标明日期的变化）'}
@@ -202,7 +211,22 @@ async function planIdeas() {
     return !dupTitle && !dupKeyword;
   });
 
-  return topicFilter ? fresh.filter((i) => i.topic === topicFilter) : fresh;
+  const filtered = topicFilter ? fresh.filter((i) => i.topic === topicFilter) : fresh;
+  if (topicFilter) return filtered;
+
+  // 提流：弱势栏目加权排序，避免 ai-tools 继续一家独大
+  const topicCounts = Object.fromEntries(site.niche.topics.map((t) => [t.slug, 0]));
+  for (const e of existing) {
+    if (topicCounts[e.topic] != null) topicCounts[e.topic] += 1;
+  }
+  const avg =
+    Object.values(topicCounts).reduce((a, b) => a + b, 0) / Math.max(site.niche.topics.length, 1);
+  return filtered.sort((a, b) => {
+    const ca = topicCounts[a.topic] ?? avg;
+    const cb = topicCounts[b.topic] ?? avg;
+    // 篇数越少越优先；同档保持模型给出的相对顺序
+    return ca - cb;
+  });
 }
 
 async function writeArticle(idea) {
