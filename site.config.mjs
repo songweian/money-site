@@ -91,9 +91,10 @@ export const site = {
   ],
   // 社交/外链（可留空）
   social: {
-    github: '',
+    github: 'https://github.com/songweian/money-site',
     x: '',
   },
+  indexNowKey: 'b73c8459c60e31c47337066402c84b47',
   // ICP / 版权信息（国内备案需要）
   icp: '',
   copyrightHolder: 'AI 效能实验室',
@@ -101,7 +102,7 @@ export const site = {
   // ===== 统计与站长工具 =====
   analytics: {
     // Cloudflare Web Analytics 的 token（免费、无 Cookie，合规压力小）
-    cloudflareToken: '',
+    cloudflareToken: '2f2a139e2815464498cbb5fa68f511fa',
     // Google Search Console 验证码（<meta name="google-site-verification">）
     googleSiteVerification: '',
     // 百度站长验证码

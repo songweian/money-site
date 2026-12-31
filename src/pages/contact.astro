@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import { site } from '../../site.config.mjs';
+
+const issuesUrl = `${site.social.github.replace(/\/$/, '')}/issues`;
 ---
 
 <BaseLayout
@@ -18,9 +20,11 @@ import { site } from '../../site.config.mjs';
         <li><strong>选题建议</strong>：告诉我们你想了解的 {site.niche.name} 话题</li>
         <li><strong>商业合作</strong>：请说明合作形式与产品背景，评测类内容不受商业合作影响</li>
       </ul>
-      <div class="callout">
-        <strong>提示：</strong>在 <code>site.config.mjs</code> 中配置邮箱或表单地址后，本页会自动展示联系方式。
-      </div>
+      <p>
+        请到
+        <a href={issuesUrl} rel="noopener noreferrer">GitHub Issues</a>
+        提交，并写明页面地址。我们会按条目跟进。
+      </p>
     </article>
   </div>
 </BaseLayout>

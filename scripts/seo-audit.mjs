@@ -70,6 +70,21 @@ for (const file of htmlFiles) {
 
   const imgs = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
   for (const img of imgs) if (!/alt=/.test(img)) add('存在无 alt 的图片');
+
+  const enAlt = pick(/hreflang="en" href="([^"]+)"/, html);
+  if (enAlt) {
+    const enPath = new URL(enAlt).pathname;
+    const target = path.join(DIST, enPath.replace(/\/$/, ''), 'index.html');
+    if (!fs.existsSync(target)) add(`hreflang=en 指向不存在的页面 ${enPath}`);
+  }
+}
+
+if (!fs.existsSync(path.join(DIST, 'favicon.ico'))) issues.push('缺少 favicon.ico');
+if (!fs.existsSync(path.join(DIST, '_redirects'))) issues.push('缺少 _redirects');
+if (site.ads?.enabled && site.ads?.client) {
+  const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  if (!home.includes('google-adsense-account')) issues.push('首页缺少 google-adsense-account');
+  if (!home.includes('adsbygoogle.js')) issues.push('首页缺少 AdSense 脚本');
 }
 
 const sitemap = fs.existsSync(path.join(DIST, 'sitemap-index.xml'));

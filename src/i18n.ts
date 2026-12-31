@@ -22,6 +22,24 @@ export function withLocale(lang: Lang, pathname: string): string {
   return path === '/' ? '/en/' : `/en${path}`;
 }
 
+const EN_STATIC_PATHS = new Set(['/', '/about/', '/privacy/', '/contact/', '/search/']);
+
+/** 仅当对应英文页真实存在时返回英文路径，避免 hreflang / 语言切换落到 404。 */
+export function englishAlternatePath(pathname: string, enPostIds: Iterable<string>): string | null {
+  const ids = enPostIds instanceof Set ? enPostIds : new Set(enPostIds);
+  const path = withLocale('zh', pathname);
+  if (/\.[a-z0-9]+$/i.test(path)) {
+    if (path === '/rss.xml') return '/en/rss.xml';
+    return null;
+  }
+  if (EN_STATIC_PATHS.has(path) || /^\/topics\/[a-z0-9-]+\/$/.test(path)) {
+    return withLocale('en', path);
+  }
+  const post = path.match(/^\/posts\/([^/]+)\/$/);
+  if (post && ids.has(post[1])) return `/en/posts/${post[1]}/`;
+  return null;
+}
+
 export const topics: Record<Lang, Record<string, { name: string; description: string }>> = {
   zh: {
     'ai-tools': { name: 'AI 工具评测', description: '主流 AI 工具的真实评测、定价对比与选型建议' },
