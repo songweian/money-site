@@ -1,0 +1,10 @@
+title = "money-site"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Cloudflare Web Analytics 站点 token 会公开出现在页面 beacon 里，不是账户 API 密钥。该值曾写入配置，现已改为边缘自动注入。"
+regexes = [
+  '''2f2a139e2815464498cbb5fa68f511fa''',
+]

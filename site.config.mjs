@@ -101,8 +101,8 @@ export const site = {
 
   // ===== 统计与站长工具 =====
   analytics: {
-    // Cloudflare Web Analytics 的 token（免费、无 Cookie，合规压力小）
-    cloudflareToken: '2f2a139e2815464498cbb5fa68f511fa',
+    // Cloudflare Web Analytics 由边缘自动注入 loc.opengear.org，无需把站点 token 写进仓库
+    cloudflareToken: '',
     // Google Search Console 验证码（<meta name="google-site-verification">）
     googleSiteVerification: '',
     // 百度站长验证码
