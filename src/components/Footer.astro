@@ -9,8 +9,9 @@ const { lang = 'zh' } = Astro.props;
 const t = ui[lang];
 const href = (p: string) => withLocale(lang, p);
 const year = new Date().getFullYear();
-const topicEntries = Object.entries(topics[lang]);
+const primaryTopics = site.niche.topics;
 const aboutLinks = [
+  { href: '/tools/', label: t.toolsTitle, en: ui.en.toolsTitle },
   { href: '/about/', label: t.aboutTitle, en: ui.en.aboutTitle },
   { href: '/privacy/', label: lang === 'en' ? 'Privacy' : '隐私政策', en: 'Privacy' },
   { href: '/contact/', label: t.contactTitle, en: ui.en.contactTitle },
@@ -31,9 +32,13 @@ const aboutLinks = [
         <div style="font-weight:600;margin-bottom:8px" data-en={ui.en.topics}>{t.topics}</div>
         <div class="site-footer__links">
           {
-            topicEntries.map(([slug, topic]) => (
-              <a href={href(`/topics/${slug}/`)} data-en={topics.en[slug].name} data-en-href={withLocale('en', `/topics/${slug}/`)}>
-                {topic.name}
+            primaryTopics.map((topic) => (
+              <a
+                href={href(`/topics/${topic.slug}/`)}
+                data-en={topics.en[topic.slug]?.name ?? topic.name}
+                data-en-href={withLocale('en', `/topics/${topic.slug}/`)}
+              >
+                {lang === 'en' ? topics.en[topic.slug]?.name ?? topic.name : topic.name}
               </a>
             ))
           }

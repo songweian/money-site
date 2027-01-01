@@ -2,55 +2,51 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import { site } from '../../../site.config.mjs';
-import { withLocale } from '../../i18n';
+import { ui, withLocale } from '../../i18n';
 
-const description =
-  'About AI Efficiency Lab: practical guides on AI tools, automation, and productivity, reviewed against an editorial checklist before publishing.';
+const t = ui.en;
+const description = `About ${t.siteTitle}: practical App Store Optimization guides on organic CPP keywords, metadata, competitive intel, and ASO tooling.`;
 ---
 
 <BaseLayout lang="en" title="About" description={description}>
   <div class="container prose">
     <Breadcrumb lang="en" items={[{ label: 'About' }]} />
     <article class="section" style="padding-top:22px">
-      <h1>About AI Efficiency Lab</h1>
+      <h1>About {t.siteTitle}</h1>
       <p>
-        AI Efficiency Lab publishes practical guides for operators, marketers, and small teams who want AI tools,
-        automation, and clearer ways of working.
+        {t.siteTitle} publishes practical App Store Optimization guides for indie developers, ASO/UA operators,
+        and growth leads — especially around Custom Product Pages (CPP) in organic search.
       </p>
 
       <h2>What we publish</h2>
-      <p>
-        Reviews you can act on, workflows for repeated work, and prompt templates you can copy. Prices and quotas
-        change often, so we say when a figure needs to be checked on the vendor’s site.
-      </p>
+      <p>{site.niche.brief}</p>
       <ul>
-        <li>Choose a tool for a real task, not from a popularity list</li>
-        <li>Turn a repeated chore into a workflow with a failure alert</li>
-        <li>Keep prompts and checklists that a new teammate can use on day one</li>
+        <li>Official CPP keyword rules mapped to App Store Connect clicks</li>
+        <li>Tool stacks across ASO.dev, MobileAction, AppTweak, Sensor Tower, and ASO100</li>
+        <li>Keyword field, creative splits, and Apple Ads + organic playbooks</li>
       </ul>
 
       <h2>How articles are produced</h2>
       <p>
-        Drafts are prepared with AI, then checked for structure, length, and duplication before they go live.
-        We revise pages when the steps no longer match the product.
+        Pillar guides are expert-framed; daily drafts use AI plus structural checks for length, duplication, and
+        cautious factual language. We revise when App Store Connect behavior changes.
       </p>
 
       <h2>Editorial rules</h2>
       <ul>
-        <li>A conclusion needs a step someone can follow</li>
-        <li>Prices, limits, and versions are dated, and should be rechecked</li>
+        <li>Start from Apple’s capability boundaries, then give steps</li>
+        <li>Prices, popularity scores, and quotas must say to verify on the vendor site</li>
         <li>If something is wrong, tell us via the <a href={withLocale('en', '/contact/')}>contact page</a></li>
       </ul>
 
-      {site.ads.enabled && (
-        <>
-          <h2>Advertising</h2>
-          <p>
-            The site is funded by display ads. Ads are separate from the guides. A paid placement, if we ever run one,
-            will be labeled in the article.
-          </p>
-        </>
-      )}
+      {
+        site.ads.enabled && (
+          <>
+            <h2>Advertising</h2>
+            <p>{site.monetizationNote}</p>
+          </>
+        )
+      }
     </article>
   </div>
 </BaseLayout>

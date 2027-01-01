@@ -1,3 +1,5 @@
+import { site, allTopics } from '../site.config.mjs';
+
 export type Lang = 'zh' | 'en';
 
 /** 这些地区默认中文，其余地区默认英文。手动选择会覆盖。 */
@@ -22,52 +24,75 @@ export function withLocale(lang: Lang, pathname: string): string {
   return path === '/' ? '/en/' : `/en${path}`;
 }
 
-export const topics: Record<Lang, Record<string, { name: string; description: string }>> = {
-  zh: {
-    'ai-tools': { name: 'AI 工具评测', description: '主流 AI 工具的真实评测、定价对比与选型建议' },
-    automation: { name: '自动化工作流', description: '用 n8n、Make、GitHub Actions 等把重复工作自动化' },
-    prompt: { name: '提示词工程', description: '可直接复制的提示词模板与调优方法' },
-    productivity: { name: '效率方法论', description: '个人与团队效能提升的系统方法与工具链' },
-    devops: { name: '开发与运维', description: '开发者效率工具、部署与运维实践' },
+const EN_TOPIC_NAMES: Record<string, { name: string; description: string }> = {
+  cpp: {
+    name: 'Custom Product Pages',
+    description: 'Organic CPP keywords, creative splits, conversion reviews, and review pitfalls',
   },
-  en: {
-    'ai-tools': {
-      name: 'AI Tools',
-      description: 'Hands-on reviews and practical ways to choose AI tools',
-    },
-    automation: {
-      name: 'Automation',
-      description: 'Workflows with n8n, Make, and GitHub Actions',
-    },
-    prompt: {
-      name: 'Prompts',
-      description: 'Prompt templates you can copy, test, and reuse',
-    },
-    productivity: {
-      name: 'Productivity',
-      description: 'Methods and toolchains for individuals and small teams',
-    },
-    devops: {
-      name: 'Dev & Ops',
-      description: 'Setup, deployment, and performance practices',
-    },
+  'aso-keywords': {
+    name: 'Keywords & Organic Search',
+    description: 'Keyword field strategy, title/subtitle layout, popularity and difficulty',
+  },
+  'aso-tools': {
+    name: 'ASO Tools',
+    description: 'Hands-on comparisons of ASO.dev, MobileAction, AppTweak, Sensor Tower, ASO100',
+  },
+  'apple-ads': {
+    name: 'Apple Ads',
+    description: 'Search Results ads paired with CPP creatives and organic growth',
+  },
+  competitor: {
+    name: 'Competitive Intel',
+    description: 'Competitor keyword matrices, CPP detection, charts and review insights',
+  },
+  'ai-tools': {
+    name: 'AI Tools (Archive)',
+    description: 'Archived: AI tool reviews',
+  },
+  automation: {
+    name: 'Automation (Archive)',
+    description: 'Archived: automation workflows',
+  },
+  prompt: {
+    name: 'Prompts (Archive)',
+    description: 'Archived: prompt engineering',
+  },
+  productivity: {
+    name: 'Productivity (Archive)',
+    description: 'Archived: productivity methods',
+  },
+  devops: {
+    name: 'Dev & Ops (Archive)',
+    description: 'Archived: developer tooling',
   },
 };
 
+function buildTopics(): Record<Lang, Record<string, { name: string; description: string }>> {
+  const zh: Record<string, { name: string; description: string }> = {};
+  const en: Record<string, { name: string; description: string }> = {};
+  for (const t of allTopics()) {
+    zh[t.slug] = { name: t.name, description: t.description };
+    en[t.slug] = EN_TOPIC_NAMES[t.slug] ?? {
+      name: t.name,
+      description: t.description,
+    };
+  }
+  return { zh, en };
+}
+
+export const topics = buildTopics();
+
 export const ui = {
   zh: {
-    siteTitle: 'AI 效能实验室',
-    siteDescription:
-      'AI 效能实验室专注评测 AI 工具、自动化工作流与效率提升方法，每天更新真实可落地的实操教程、横向对比与避坑指南。',
-    tagline: '用 AI 工具把工作效率翻倍的实战指南',
+    siteTitle: site.title,
+    siteDescription: site.description,
+    tagline: site.tagline,
     language: '语言',
     home: '首页',
     about: '关于',
     search: '搜索',
     topics: '栏目',
-    navAi: 'AI 工具',
-    navAutomation: '自动化',
-    navPrompt: '提示词',
+    tools: 'ASO 工具',
     readLatest: '阅读最新文章',
     subscribe: '订阅 RSS',
     articles: '篇深度文章',
@@ -77,7 +102,7 @@ export const ui = {
     latest: '最新文章',
     browseTopics: '查看全部栏目 →',
     browseByTopic: '按专题浏览',
-    emptyPosts: '还没有文章。',
+    emptyPosts: '还没有文章，运行 npm run gen:seed 生成首批内容。',
     publishedOn: '发布于',
     updatedOn: '更新于',
     toc: '本文目录',
@@ -86,27 +111,30 @@ export const ui = {
     ad: '广告',
     skip: '跳到主要内容',
     footerAbout: '关于',
-    copyright: '本站内容由 AI 辅助生成并经人工流程校验',
+    copyright: '本站内容由专家流程校验，工具数据请以官网为准',
     postsUnit: '篇',
     aboutTitle: '关于我们',
     contactTitle: '联系我们',
     privacyTitle: '隐私政策',
     searchTitle: '站内搜索',
     notFoundTitle: '页面不存在',
+    toolsTitle: 'ASO 工具库',
+    toolsIntro: '写作与实操会反复用到的官方后台与第三方情报平台，链接可统一换成联盟地址。',
+    visitTool: '打开工具',
+    official: '官方',
+    platform: '平台',
   },
   en: {
-    siteTitle: 'AI Efficiency Lab',
+    siteTitle: site.titleEn,
     siteDescription:
-      'Hands-on reviews of AI tools, automation workflows, and productivity methods, with practical guides updated every day.',
-    tagline: 'Practical guides for getting more done with AI',
+      'Practical App Store Optimization guides: organic Custom Product Pages (CPP) keywords, metadata layout, competitive intel, and ASO tool stack choices.',
+    tagline: 'CPP × organic keywords: App Store growth that actually ships',
     language: 'Language',
     home: 'Home',
     about: 'About',
     search: 'Search',
     topics: 'Topics',
-    navAi: 'AI Tools',
-    navAutomation: 'Automation',
-    navPrompt: 'Prompts',
+    tools: 'ASO Tools',
     readLatest: 'Read the latest',
     subscribe: 'RSS',
     articles: 'in-depth articles',
@@ -125,12 +153,18 @@ export const ui = {
     ad: 'Ad',
     skip: 'Skip to content',
     footerAbout: 'About',
-    copyright: 'Drafted with AI and checked before publishing',
+    copyright: 'Checked before publishing; verify live vendor data on official sites',
     postsUnit: 'articles',
     aboutTitle: 'About',
     contactTitle: 'Contact',
     privacyTitle: 'Privacy policy',
     searchTitle: 'Search',
     notFoundTitle: 'Page not found',
+    toolsTitle: 'ASO tool stack',
+    toolsIntro:
+      'Official consoles and third-party intel platforms we use in guides. Swap in affiliate URLs in site.config when you have them.',
+    visitTool: 'Open tool',
+    official: 'Official',
+    platform: 'Platform',
   },
 } as const;
