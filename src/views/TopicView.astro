@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { ui, type Lang } from '../lib/i18n';
+import type { SitePost } from '../lib/posts';
+
+interface Props {
+  lang?: Lang;
+  topic: { slug: string; name: string; description: string };
+  posts: SitePost[];
+}
+const { lang = 'zh', topic, posts } = Astro.props;
+const t = ui[lang];
+const description =
+  lang === 'en'
+    ? `${topic.name}: ${topic.description}. ${posts.length} practical articles with steps, comparisons, and checklists.`
+    : `${topic.name}栏目：${topic.description}。已发布 ${posts.length} 篇实操文章，覆盖选型对比、落地步骤与常见问题，内容持续更新。`;
+---
+
+<BaseLayout lang={lang} title={topic.name} description={description}>
+  <div class="container">
+    <Breadcrumb lang={lang} items={[{ label: topic.name }]} />
+    <section class="section" style="padding-top:22px">
+      <h1>{topic.name}</h1>
+      <p class="topic-lead">{topic.description}</p>
+      <p class="empty">{posts.length} {t.postsUnit}</p>
+      <AdSlot placement="header" height={90} />
+      <div class="grid">
+        {posts.map((post) => <PostCard post={post} lang={lang} topicName={topic.name} />)}
+      </div>
+      <AdSlot placement="footer" height={100} />
+    </section>
+  </div>
+</BaseLayout>

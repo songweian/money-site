@@ -1,6 +1,6 @@
 ---
 import { site } from '../../site.config.mjs';
-import { topics, ui, withLocale, type Lang } from '../i18n';
+import { topics, ui, withLocale, type Lang } from '../lib/i18n';
 
 interface Props {
   lang?: Lang;
@@ -11,52 +11,41 @@ const href = (p: string) => withLocale(lang, p);
 const year = new Date().getFullYear();
 const topicEntries = Object.entries(topics[lang]);
 const aboutLinks = [
-  { href: '/about/', label: t.aboutTitle, en: ui.en.aboutTitle },
-  { href: '/privacy/', label: lang === 'en' ? 'Privacy' : '隐私政策', en: 'Privacy' },
-  { href: '/contact/', label: t.contactTitle, en: ui.en.contactTitle },
-  { href: '/rss.xml', label: 'RSS', en: 'RSS' },
+  { href: '/posts/', label: t.navArchive },
+  { href: '/about/', label: t.aboutTitle },
+  { href: '/privacy/', label: t.privacyTitle },
+  { href: '/contact/', label: t.contactTitle },
+  { href: '/rss.xml', label: 'RSS' },
 ];
 ---
 
 <footer class="site-footer">
   <div class="container">
     <div class="site-footer__cols">
-      <div style="max-width:46ch">
-        <div style="font-weight:700;color:var(--c-text);margin-bottom:6px" data-en={ui.en.siteTitle}>
-          {lang === 'en' ? t.siteTitle : site.title}
-        </div>
-        <p style="margin:0" data-en={ui.en.siteDescription}>{lang === 'en' ? t.siteDescription : site.description}</p>
+      <div class="site-footer__brand">
+        <div class="site-footer__title">{lang === 'en' ? t.siteTitle : site.title}</div>
+        <p>{lang === 'en' ? t.siteDescription : site.description}</p>
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:8px" data-en={ui.en.topics}>{t.topics}</div>
+        <div class="site-footer__heading">{t.topics}</div>
         <div class="site-footer__links">
           {
             topicEntries.map(([slug, topic]) => (
-              <a href={href(`/topics/${slug}/`)} data-en={topics.en[slug].name} data-en-href={withLocale('en', `/topics/${slug}/`)}>
-                {topic.name}
-              </a>
+              <a href={href(`/topics/${slug}/`)}>{topic.name}</a>
             ))
           }
         </div>
       </div>
       <div>
-        <div style="font-weight:600;margin-bottom:8px" data-en={ui.en.footerAbout}>{t.footerAbout}</div>
+        <div class="site-footer__heading">{t.footerAbout}</div>
         <div class="site-footer__links">
-          {
-            aboutLinks.map((l) => (
-              <a href={href(l.href)} data-en={l.en} data-en-href={withLocale('en', l.href)}>
-                {l.label}
-              </a>
-            ))
-          }
+          {aboutLinks.map((link) => <a href={href(link.href)}>{link.label}</a>)}
         </div>
       </div>
     </div>
     <div class="site-footer__bottom">
-      <div data-en={`© ${year} ${ui.en.siteTitle} · ${ui.en.copyright}`}>
-        © {year} {lang === 'en' ? t.siteTitle : site.copyrightHolder} · {t.copyright}
-      </div>
-      {site.icp && <div style="margin-top:6px">{site.icp}</div>}
+      <div>© {year} {lang === 'en' ? t.siteTitle : site.copyrightHolder} · {t.copyright}</div>
+      {site.icp && <div class="site-footer__icp">{site.icp}</div>}
     </div>
   </div>
 </footer>

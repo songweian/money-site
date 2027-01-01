@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Pagination from '../components/Pagination.astro';
+import { ui, type Lang } from '../lib/i18n';
+import { archivePageHref, listPublishedPosts, paginate } from '../lib/posts';
+import { fillTemplate } from '../lib/format';
+
+interface Props {
+  lang?: Lang;
+  page?: number;
+}
+const { lang = 'zh', page = 1 } = Astro.props;
+const t = ui[lang];
+const posts = await listPublishedPosts(lang);
+const paged = paginate(posts, page);
+const title = paged.page > 1 ? `${t.archiveTitle} · ${fillTemplate(t.pageStatus, { page: paged.page, total: paged.totalPages })}` : t.archiveTitle;
+---
+
+<BaseLayout lang={lang} title={title} description={t.archiveDescription} canonical={archivePageHref(lang, paged.page)}>
+  <div class="container">
+    <Breadcrumb lang={lang} items={[{ label: t.archiveTitle }]} />
+    <section class="section" style="padding-top:18px">
+      <div class="section__head">
+        <h1>{t.archiveTitle}</h1>
+        <p class="empty">{fillTemplate(t.pageStatus, { page: paged.page, total: paged.totalPages })} · {paged.total} {t.postsUnit}</p>
+      </div>
+      {
+        paged.items.length > 0 ? (
+          <div class="grid">
+            {paged.items.map((post) => (
+              <PostCard post={post} lang={lang} />
+            ))}
+          </div>
+        ) : (
+          <p class="empty">{t.emptyPosts}</p>
+        )
+      }
+      <Pagination lang={lang} page={paged.page} totalPages={paged.totalPages} />
+    </section>
+  </div>
+</BaseLayout>

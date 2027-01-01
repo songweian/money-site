@@ -1,0 +1,35 @@
+---
+import { ui, type Lang } from '../lib/i18n';
+import { postHref, type SitePost } from '../lib/posts';
+
+interface Props {
+  lang?: Lang;
+  newer?: SitePost;
+  older?: SitePost;
+}
+const { lang = 'zh', newer, older } = Astro.props;
+const t = ui[lang];
+---
+
+{
+  (newer || older) && (
+    <nav class="post-pager" aria-label={lang === 'en' ? 'Adjacent articles' : '相邻文章'}>
+      {older ? (
+        <a class="post-pager__item" href={postHref(lang, older.id)}>
+          <span>{t.olderPost}</span>
+          <strong>{older.data.title}</strong>
+        </a>
+      ) : (
+        <span />
+      )}
+      {newer ? (
+        <a class="post-pager__item post-pager__item--next" href={postHref(lang, newer.id)}>
+          <span>{t.newerPost}</span>
+          <strong>{newer.data.title}</strong>
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}
