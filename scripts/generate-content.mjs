@@ -133,17 +133,18 @@ function articlePrompt(idea) {
 语气：${site.niche.tone}
 
 硬性要求：
-1. 正文 Markdown 格式，不要输出文章标题（H1），从正文段落开始。
+1. 正文 Markdown 格式，不要输出文章标题（H1）。第一段直接回答标题里的问题，先给结论，再展开步骤。不要用空泛开场。
 2. 至少 5 个二级标题（##），结构完整，逻辑递进；适当使用三级标题。
 3. 正文字数不少于 ${site.content.minWords} 字（中文按字统计），内容要扎实，不要为凑字数注水。
 4. 标题不超过 ${ZH_TITLE_MAX} 个字符，否则加上站点名后会超过搜索结果标题限制。
 5. 必须包含一个对比表格或清单表格（用 Markdown 表格语法）。
-6. 最后必须有 "## 常见问题" 章节，下面用 3-4 个三级标题（###）形式列出问答。
-7. slug 必须是英文小写、用连字符分隔、不超过 6 个单词，体现核心关键词的英文含义。
-8. description 是搜索结果摘要，60-160 字，要包含核心关键词且有吸引力，不要写成标题的复述。
-9. tags 给 3-5 个中文标签。
-10. faq 与正文"常见问题"章节保持一致，3-4 条。
-11. 价格、发布日期、基准分数没有把握就写成「以官网当前说明为准」，不要编造精确数字。近期讨论只作线索：
+6. 最后必须有 "## 常见问题" 章节，下面用 3-4 个三级标题（###）形式列出问答。问题用读者会搜索的问句。
+7. 文末增加 "## 信息来源"，列出本文依据的公开页面或文档名称；没有可靠来源的数字不要写。
+8. slug 必须是英文小写、用连字符分隔、不超过 6 个单词，体现核心关键词的英文含义。
+9. description 是搜索结果摘要，60-160 字，要包含核心关键词且有吸引力，不要写成标题的复述。
+10. tags 给 3-5 个中文标签。
+11. faq 与正文"常见问题"章节保持一致，3-4 条。
+12. 价格、发布日期、基准分数没有把握就写成「以官网当前说明为准」，不要编造精确数字。近期讨论只作线索：
 ${recentNotes || '（无）'}
 
 返回严格 JSON：
@@ -175,6 +176,7 @@ function validate(article) {
     errors.push(`topic 非法：${article.topic}`);
   if (!/^##\s/m.test(article.body || '')) errors.push('缺少二级标题');
   if (!/##\s*常见问题/.test(article.body || '')) errors.push('缺少"常见问题"章节');
+  if (!/##\s*信息来源/.test(article.body || '')) errors.push('缺少"信息来源"章节');
   if (!Array.isArray(article.faq) || article.faq.length < 3) errors.push('FAQ 少于 3 条');
   if (/我是(一个)?(AI|人工智能)|本文由.{0,6}(AI|人工智能)生成/.test(article.body || ''))
     errors.push('出现 AI 自我声明内容');
@@ -285,7 +287,7 @@ If a number is uncertain in the source, say to check the vendor page.
 Constraints:
 - title: at most ${EN_TITLE_MAX} characters, specific, no site name suffix
 - description: 50-165 characters
-- body: Markdown, no H1, at least 4 level-2 headings, at least 320 English words, include one Markdown table
+- body: Markdown, no H1, first paragraph answers the title directly, at least 4 level-2 headings, at least 320 English words, include one Markdown table, end with a Sources section when the Chinese article cites sources
 - do not add a FAQ heading in the body
 - faq: 3 or 4 items, each answer at least 10 characters, matching the article
 - tags: 3-5 short English tags
