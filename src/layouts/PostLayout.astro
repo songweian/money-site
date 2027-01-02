@@ -47,17 +47,25 @@ const articleSchema = {
   '@type': 'Article',
   headline: frontmatter.title,
   description: frontmatter.description,
-  image: frontmatter.heroImage ? new URL(frontmatter.heroImage, site.url).toString() : undefined,
+  image: new URL(frontmatter.heroImage ?? '/og/default.png', site.url).toString(),
   datePublished: frontmatter.pubDate.toISOString(),
   dateModified: (frontmatter.updatedDate ?? frontmatter.pubDate).toISOString(),
   inLanguage: lang === 'en' ? 'en' : site.lang,
   mainEntityOfPage: { '@type': 'WebPage', '@id': postUrl },
-  author: { '@type': 'Organization', name: frontmatter.author ?? site.author.name, url: site.url },
+  author: {
+    '@type': 'Organization',
+    name: frontmatter.author ?? site.author.name,
+    url: new URL(withLocale(lang, '/about/'), site.url).toString(),
+  },
+  speakable: {
+    '@type': 'SpeakableSpecification',
+    cssSelector: ['h1', '.post-lead'],
+  },
   publisher: {
     '@type': 'Organization',
     name: lang === 'en' ? t.siteTitle : site.title,
     url: site.url,
-    logo: { '@type': 'ImageObject', url: new URL('/favicon.svg', site.url).toString() },
+    logo: { '@type': 'ImageObject', url: new URL('/favicon.ico', site.url).toString() },
   },
   keywords: [frontmatter.keyword, ...(frontmatter.tags ?? [])].filter(Boolean).join(', '),
 };
@@ -76,7 +84,14 @@ const faqSchema =
     : null;
 ---
 
-<BaseLayout title={frontmatter.title} description={frontmatter.description} ogImage={frontmatter.heroImage} lang={lang}>
+<BaseLayout
+  title={frontmatter.title}
+  description={frontmatter.description}
+  ogImage={frontmatter.heroImage}
+  lang={lang}
+  publishedTime={frontmatter.pubDate.toISOString()}
+  modifiedTime={(frontmatter.updatedDate ?? frontmatter.pubDate).toISOString()}
+>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(articleSchema)} is:inline />
   {faqSchema && <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqSchema)} is:inline />}
 
@@ -91,15 +106,15 @@ const faqSchema =
 
     <article class="post-head">
       <h1>{frontmatter.title}</h1>
-      <p style="font-size:1.08rem;color:var(--c-text-soft);margin-bottom:16px">
+      <p class="post-lead" style="font-size:1.08rem;color:var(--c-text-soft);margin-bottom:16px">
         {frontmatter.description}
       </p>
       <div class="post-meta">
-        <span>{frontmatter.author ?? site.author.name}</span>
+        <a href={withLocale(lang, '/about/')}>{frontmatter.author ?? site.author.name}</a>
         <time datetime={frontmatter.pubDate.toISOString()}>{t.publishedOn} {fmt(frontmatter.pubDate)}</time>
-        {frontmatter.updatedDate && (
-          <time datetime={frontmatter.updatedDate.toISOString()}>{t.updatedOn} {fmt(frontmatter.updatedDate)}</time>
-        )}
+        <time datetime={(frontmatter.updatedDate ?? frontmatter.pubDate).toISOString()}>
+          {frontmatter.updatedDate ? t.updatedOn : t.checkedOn} {fmt(frontmatter.updatedDate ?? frontmatter.pubDate)}
+        </time>
         {topicInfo && <a href={withLocale(lang, `/topics/${frontmatter.topic}/`)}>{topicInfo.name}</a>}
       </div>
 

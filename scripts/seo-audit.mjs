@@ -81,11 +81,24 @@ for (const file of htmlFiles) {
 
 if (!fs.existsSync(path.join(DIST, 'favicon.ico'))) issues.push('缺少 favicon.ico');
 if (!fs.existsSync(path.join(DIST, '_redirects'))) issues.push('缺少 _redirects');
+if (!fs.existsSync(path.join(DIST, 'llms.txt'))) issues.push('缺少 llms.txt');
+if (!fs.existsSync(path.join(DIST, 'og/default.png'))) issues.push('缺少 og/default.png');
+const robotsTxt = fs.existsSync(path.join(DIST, 'robots.txt'))
+  ? fs.readFileSync(path.join(DIST, 'robots.txt'), 'utf8')
+  : '';
+if (!robotsTxt.includes('OAI-SearchBot') || !robotsTxt.includes('Sitemap:'))
+  issues.push('robots.txt 缺少 AI 搜索爬虫或 Sitemap');
+const searchHtml = path.join(DIST, 'search/index.html');
+if (fs.existsSync(searchHtml) && !fs.readFileSync(searchHtml, 'utf8').includes('noindex'))
+  issues.push('搜索页未设置 noindex');
 if (site.ads?.enabled && site.ads?.client) {
   const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
   if (!home.includes('google-adsense-account')) issues.push('首页缺少 google-adsense-account');
   if (!home.includes('adsbygoogle.js')) issues.push('首页缺少 AdSense 脚本');
 }
+const homeForAeo = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+if (!homeForAeo.includes('max-snippet:-1')) issues.push('首页未放开摘要长度');
+if (!homeForAeo.includes('"@type":"Organization"')) issues.push('首页缺少 Organization 结构化数据');
 
 const sitemap = fs.existsSync(path.join(DIST, 'sitemap-index.xml'));
 if (!sitemap) issues.push('缺少 sitemap-index.xml');
